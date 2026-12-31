@@ -742,7 +742,7 @@ HRESULT CD3D11VP::SetSuperResNvidia(const bool enable)
 	stream_extension_info = {
 		kStreamExtensionVersionV1,
 		kStreamExtensionMethodSuperResolution,
-		enable ? 1 : 0
+		enable ? 1u : 0u
 	};
 
 	HRESULT hr = m_pVideoContext->VideoProcessorSetStreamExtension(
@@ -877,7 +877,7 @@ HRESULT CD3D11VP::SetRTXVideoHDRNvidia(const bool enable)
 	stream_extension_info = {
 		kStreamExtensionVersionV4,
 		kStreamExtensionMethodTrueHDR,
-		enable ? 1 : 0
+		enable ? 1u : 0u
 	};
 
 	HRESULT hr = m_pVideoContext->VideoProcessorSetStreamExtension(

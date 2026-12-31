@@ -39,7 +39,12 @@ constexpr auto D3DFMT_Y410 = static_cast<D3DFORMAT>(FCC('Y410'));
 constexpr auto D3DFMT_Y416 = static_cast<D3DFORMAT>(FCC('Y416'));
 
 constexpr auto D3DFMT_PLANAR      = static_cast<D3DFORMAT>(0xFFFF);
+#ifdef __clang__
+// clang-cl treats DXGI_FORMAT as an enum whose range does not include 0xFFFF.
+const auto DXGI_FORMAT_PLANAR = static_cast<DXGI_FORMAT>(0xFFFF);
+#else
 constexpr auto DXGI_FORMAT_PLANAR = static_cast<DXGI_FORMAT>(0xFFFF);
+#endif
 
 enum {
 	VP_DXVA2 = 1,
