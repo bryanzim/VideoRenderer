@@ -126,7 +126,6 @@ HRESULT CD3D11Quadrilateral::Set(const float x1, const float y1, const float x2,
 
 HRESULT CD3D11Quadrilateral::Draw(ID3D11RenderTargetView *pRenderTargetView, const SIZE &rtSize)
 {
-    const HRESULT hr{S_OK};
     const UINT Stride{sizeof(POINTVERTEX11)};
     const UINT Offset{0U};
     std::array<ID3D11ShaderResourceView *, 1U> views{};
@@ -136,8 +135,8 @@ HRESULT CD3D11Quadrilateral::Draw(ID3D11RenderTargetView *pRenderTargetView, con
     D3D11_VIEWPORT VP{};
     VP.TopLeftX = 0;
     VP.TopLeftY = 0;
-    VP.Width = rtSize.cx;
-    VP.Height = rtSize.cy;
+    VP.Width = static_cast<FLOAT>(rtSize.cx);
+    VP.Height = static_cast<FLOAT>(rtSize.cy);
     VP.MinDepth = 0.0f;
     VP.MaxDepth = 1.0f;
     m_pDeviceContext->RSSetViewports(1U, &VP);
@@ -154,9 +153,9 @@ HRESULT CD3D11Quadrilateral::Draw(ID3D11RenderTargetView *pRenderTargetView, con
 
     m_pDeviceContext->OMSetBlendState(m_bAlphaBlend ? m_pBlendState : nullptr, nullptr, D3D11_DEFAULT_SAMPLE_MASK);
 
-    m_pDeviceContext->Draw(std::size(m_Vertices), 0U);
+    m_pDeviceContext->Draw(static_cast<UINT>(std::size(m_Vertices)), 0U);
 
-    return hr;
+    return S_OK;
 }
 
 //
@@ -191,7 +190,8 @@ HRESULT CD3D11Stripe::Set(const int x1, const int y1, const int x2, const int y2
     const float x4{x1 + xt};
     const float y4{y1 + yt};
 
-    return CD3D11Quadrilateral::Set(x1, y1, x2, y2, x3, y3, x4, y4, color);
+    return CD3D11Quadrilateral::Set(static_cast<float>(x1), static_cast<float>(y1), static_cast<float>(x2),
+                                    static_cast<float>(y2), x3, y3, x4, y4, color);
 }
 
 //
@@ -344,7 +344,6 @@ HRESULT CD3D11Dots::UpdateVertexBuffer()
 
 void CD3D11Dots::Draw()
 {
-    const HRESULT hr{S_OK};
     const UINT Stride{sizeof(POINTVERTEX11)};
     const UINT Offset{0U};
     std::array<ID3D11ShaderResourceView *, 1U> views{};

@@ -118,7 +118,8 @@ struct mp_colorspace
 
 struct mp_csp_params
 {
-    struct mp_colorspace color{MP_CSP_BT_709, MP_CSP_LEVELS_TV}; // input colorspace
+    struct mp_colorspace color{MP_CSP_BT_709, MP_CSP_LEVELS_TV, MP_CSP_PRIM_AUTO, MP_CSP_TRC_AUTO,
+                               MP_CSP_LIGHT_AUTO}; // input colorspace
     enum mp_csp_levels levels_out
     {
         MP_CSP_LEVELS_PC

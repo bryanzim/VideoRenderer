@@ -97,13 +97,13 @@ class VideoSampleBuffer9
 
     [[nodiscard]] const DXVA2_VideoSample *Data() const { return m_DXVA2Samples.data(); }
 
-    [[nodiscard]] const UINT Size() const
+    [[nodiscard]] UINT Size() const
     {
         ASSERT(m_DXVA2Samples.size() >= m_Samples.size());
         return static_cast<UINT>(m_Samples.size());
     }
 
-    [[nodiscard]] const UINT MaxSize() const noexcept { return m_maxSize; }
+    [[nodiscard]] UINT MaxSize() const noexcept { return m_maxSize; }
 
     /*
     void CleanDXVA2Samples() {

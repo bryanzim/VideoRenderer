@@ -31,8 +31,8 @@
 
 CDX9SubPic::CDX9SubPic(IDirect3DSurface9 *pSurface, CDX9SubPicAllocator *pAllocator, int iExternalRenderer)
     : m_pSurface{pSurface}
-    , m_pAllocator{pAllocator}
     , m_iExternalRenderer{iExternalRenderer}
+    , m_pAllocator{pAllocator}
 {
     D3DSURFACE_DESC d3dsd{};
     std::memset(&d3dsd, 0, sizeof(d3dsd));
@@ -121,7 +121,8 @@ STDMETHODIMP CDX9SubPic::CopyTo(ISubPic *pSubPic)
     D3DSURFACE_DESC dstDesc{};
     pDstSurf->GetDesc(&dstDesc);
 
-    const RECT r{0, 0, std::min(srcDesc.Width, dstDesc.Width), std::min(srcDesc.Height, dstDesc.Height)};
+    const RECT r{0, 0, static_cast<LONG>(std::min(srcDesc.Width, dstDesc.Width)),
+                 static_cast<LONG>(std::min(srcDesc.Height, dstDesc.Height))};
     const POINT p{0, 0};
     hr = pDevice->UpdateSurface(pSrcSurf, &r, pDstSurf, &p);
 
@@ -335,7 +336,7 @@ STDMETHODIMP CDX9SubPic::AlphaBlt(RECT *pSrc, RECT *pDst, SubPicDesc *pTarget)
         }
         */
 
-        if (m_iExternalRenderer != 'MPC')
+        if (m_iExternalRenderer != MpcSubPicRendererTag)
         {
             hr = pDevice->SetPixelShader(nullptr);
         }
@@ -463,7 +464,7 @@ bool CDX9SubPicAllocator::Alloc(bool fStatic, ISubPic **ppSubPic)
 
     if (!fStatic)
     {
-        const CAutoLock cAutoLock{&ms_SurfaceQueueLock};
+        const CAutoLock cSurfaceQueueLock{&ms_SurfaceQueueLock};
         if (!m_FreeSurfaces.empty())
         {
             pSurface = m_FreeSurfaces.front();
@@ -497,7 +498,7 @@ bool CDX9SubPicAllocator::Alloc(bool fStatic, ISubPic **ppSubPic)
 
     if (!fStatic)
     {
-        const CAutoLock cAutoLock{&ms_SurfaceQueueLock};
+        const CAutoLock cAllocatedSurfacesLock{&ms_SurfaceQueueLock};
         m_AllocatedSurfaces.push_front(static_cast<CDX9SubPic *>(*ppSubPic));
     }
 

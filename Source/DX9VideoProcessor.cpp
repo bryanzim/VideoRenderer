@@ -90,30 +90,28 @@ static HRESULT TextureBlt(IDirect3DDevice9 *pD3DDev, const std::array<MYD3DVERTE
     default: return E_FAIL;
     }
 
-    HRESULT hr{};
-
-    hr = pD3DDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-    hr = pD3DDev->SetRenderState(D3DRS_LIGHTING, FALSE);
-    hr = pD3DDev->SetRenderState(D3DRS_ZENABLE, FALSE);
-    hr = pD3DDev->SetRenderState(D3DRS_STENCILENABLE, FALSE);
-    hr = pD3DDev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    hr = pD3DDev->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-    hr = pD3DDev->SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
-    hr = pD3DDev->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALPHA | D3DCOLORWRITEENABLE_BLUE |
-                                                             D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_RED);
+    pD3DDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    pD3DDev->SetRenderState(D3DRS_LIGHTING, FALSE);
+    pD3DDev->SetRenderState(D3DRS_ZENABLE, FALSE);
+    pD3DDev->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+    pD3DDev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    pD3DDev->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+    pD3DDev->SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
+    pD3DDev->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALPHA | D3DCOLORWRITEENABLE_BLUE |
+                                                        D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_RED);
 
     for (unsigned i{0U}; i < texcoords; ++i)
     {
-        hr = pD3DDev->SetSamplerState(i, D3DSAMP_MAGFILTER, filter);
-        hr = pD3DDev->SetSamplerState(i, D3DSAMP_MINFILTER, filter);
-        hr = pD3DDev->SetSamplerState(i, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+        pD3DDev->SetSamplerState(i, D3DSAMP_MAGFILTER, filter);
+        pD3DDev->SetSamplerState(i, D3DSAMP_MINFILTER, filter);
+        pD3DDev->SetSamplerState(i, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 
-        hr = pD3DDev->SetSamplerState(i, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-        hr = pD3DDev->SetSamplerState(i, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        pD3DDev->SetSamplerState(i, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        pD3DDev->SetSamplerState(i, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
     }
 
-    hr = pD3DDev->SetFVF(D3DFVF_XYZRHW | FVF);
-    hr = pD3DDev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2U, v.data(), sizeof(v[0U]));
+    pD3DDev->SetFVF(D3DFVF_XYZRHW | FVF);
+    pD3DDev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2U, v.data(), sizeof(v[0U]));
 
     for (unsigned i{0U}; i < texcoords; ++i)
     {
@@ -260,9 +258,15 @@ static BOOL WINAPI pNewShowWindow(_In_ HWND hWnd, _In_ int nCmdShow)
     return pOrigShowWindow(hWnd, nCmdShow);
 }
 
-template <typename T> inline bool HookFunc(T **ppSystemFunction, PVOID pHookFunction)
+template <typename Procedure> [[nodiscard]] inline LPVOID HookProcedureAddress(Procedure *const procedure) noexcept
 {
-    return MH_CreateHook(*ppSystemFunction, pHookFunction, reinterpret_cast<LPVOID *>(ppSystemFunction)) == MH_OK;
+    return reinterpret_cast<LPVOID>(reinterpret_cast<std::uintptr_t>(procedure));
+}
+
+template <typename T, typename Hook> inline bool HookFunc(T **ppSystemFunction, Hook *pHookFunction)
+{
+    return MH_CreateHook(HookProcedureAddress(*ppSystemFunction), HookProcedureAddress(pHookFunction),
+                         reinterpret_cast<LPVOID *>(ppSystemFunction)) == MH_OK;
 }
 
 // CDX9VideoProcessor
@@ -351,10 +355,10 @@ CDX9VideoProcessor::~CDX9VideoProcessor()
 
     m_pD3DEx.Release();
 
-    MH_RemoveHook(SystemParametersInfoA);
-    MH_RemoveHook(SetWindowLongA);
-    MH_RemoveHook(SetWindowPos);
-    MH_RemoveHook(ShowWindow);
+    MH_RemoveHook(HookProcedureAddress(SystemParametersInfoA));
+    MH_RemoveHook(HookProcedureAddress(SetWindowLongA));
+    MH_RemoveHook(HookProcedureAddress(SetWindowPos));
+    MH_RemoveHook(HookProcedureAddress(ShowWindow));
 }
 
 void CDX9VideoProcessor::DeviceThreadFunc()
@@ -394,7 +398,7 @@ HRESULT CDX9VideoProcessor::InitInternal(bool bFullCreate, bool *pChangeDevice)
     if (!pOrigSystemParametersInfoA)
     {
         pOrigSystemParametersInfoA = SystemParametersInfoA;
-        auto ret{HookFunc(&pOrigSystemParametersInfoA, pNewSystemParametersInfoA)};
+        [[maybe_unused]] auto ret{HookFunc(&pOrigSystemParametersInfoA, pNewSystemParametersInfoA)};
         DLogIf(!ret, L"CDX9VideoProcessor::InitInternal() : hook for SystemParametersInfoA() fail");
 
         pOrigSetWindowLongA = SetWindowLongA;
@@ -687,7 +691,7 @@ HRESULT CDX9VideoProcessor::ResetInternal()
     {
         std::memset(&m_DisplayMode, 0, sizeof(D3DDISPLAYMODEEX));
         m_DisplayMode.Size = sizeof(D3DDISPLAYMODEEX);
-        HRESULT hr{m_pD3DEx->GetAdapterDisplayModeEx(m_nCurrentAdapter, &m_DisplayMode, nullptr)};
+        hr = m_pD3DEx->GetAdapterDisplayModeEx(m_nCurrentAdapter, &m_DisplayMode, nullptr);
         DLog(L"Display Mode: {}x{}, {}{}", m_DisplayMode.Width, m_DisplayMode.Height, m_DisplayMode.RefreshRate,
              (m_DisplayMode.ScanLineOrdering == D3DSCANLINEORDERING_INTERLACED) ? 'i' : 'p');
 
@@ -966,7 +970,7 @@ void CDX9VideoProcessor::SetShaderConvertColorParams()
             cmatrix.c[i] = brightness;
             for (int j{0}; j < 3; ++j)
             {
-                cmatrix.c[i] -= cmatrix.m[i][j] * m_Dovi.msd.ColorMetadata.ycc_to_rgb_offset[j];
+                cmatrix.c[i] -= static_cast<float>(cmatrix.m[i][j] * m_Dovi.msd.ColorMetadata.ycc_to_rgb_offset[j]);
             }
         }
 
@@ -978,7 +982,7 @@ void CDX9VideoProcessor::SetShaderConvertColorParams()
         set_colorspace(m_srcExFmt, csp_params.color);
         csp_params.brightness = DXVA2FixedToFloat(m_DXVA2ProcAmpValues.Brightness) / 255;
         csp_params.contrast = DXVA2FixedToFloat(m_DXVA2ProcAmpValues.Contrast);
-        csp_params.hue = DXVA2FixedToFloat(m_DXVA2ProcAmpValues.Hue) / 180 * std::acos(-1);
+        csp_params.hue = static_cast<float>(DXVA2FixedToFloat(m_DXVA2ProcAmpValues.Hue) / 180 * std::acos(-1));
         csp_params.saturation = DXVA2FixedToFloat(m_DXVA2ProcAmpValues.Saturation);
         csp_params.gray = m_srcParams.CSType == CS_GRAY;
 
@@ -1024,23 +1028,19 @@ HRESULT CDX9VideoProcessor::SetShaderDoviCurvesPoly()
         const auto &curve{m_Dovi.msd.Mapping.curves[c]};
         auto &out{m_DoviReshapePolyCurves[c]};
 
-        const int num_coef{curve.num_pivots - 1U};
-        bool has_poly{false};
-        bool has_mmr{false};
+        const int num_coef{static_cast<int>(curve.num_pivots) - 1};
 
         for (int i{0}; i < num_coef; ++i)
         {
             switch (curve.mapping_idc[i])
             {
             case 0: // polynomial
-                has_poly = true;
                 out.coeffs_data[i].x = scale_coef * curve.poly_coef[i][0U];
                 out.coeffs_data[i].y = (curve.poly_order[i] >= 1U) ? scale_coef * curve.poly_coef[i][1U] : 0.0f;
                 out.coeffs_data[i].z = (curve.poly_order[i] >= 2U) ? scale_coef * curve.poly_coef[i][2U] : 0.0f;
                 out.coeffs_data[i].w = 0.0f; // order=0 signals polynomial
                 break;
             case 1: // mmr
-                has_mmr = true;
                 // not supported, leave as is
                 out.coeffs_data[i].x = 0.0f;
                 out.coeffs_data[i].y = 1.0f;
@@ -1050,7 +1050,7 @@ HRESULT CDX9VideoProcessor::SetShaderDoviCurvesPoly()
             }
         }
 
-        const int n{curve.num_pivots - 2U};
+        const int n{static_cast<int>(curve.num_pivots) - 2};
         for (int i{0}; i < n; ++i)
         {
             out.pivots_data[i].x = scale * curve.pivots[i + 1];
@@ -1608,14 +1608,14 @@ HRESULT CDX9VideoProcessor::CopySample(IMediaSample *pSample)
                                  sizeof(MediaSideDataDOVIMetadata::Mapping.curves)) != 0)};
 
                 std::memcpy(&m_Dovi.msd, pDOVIMetadata, size);
-                const bool updateStats{!m_Dovi.bValid};
+                const bool doviBecameValid{!m_Dovi.bValid};
                 m_Dovi.bValid = true;
 
                 if (m_DXVA2VP.IsReady())
                 {
                     InitMediaType(&m_pFilter->m_inputMT);
                 }
-                else if (updateStats)
+                else if (doviBecameValid)
                 {
                     UpdateStatsStatic();
                 }
@@ -1851,8 +1851,10 @@ HRESULT CDX9VideoProcessor::Render(int field, const REFERENCE_TIME frameStartTim
     {
         D3DSURFACE_DESC desc{};
         pBackBuffer->GetDesc(&desc);
-        const RECT rDst{m_AlphaBitmapNRectDest.left * windowSize.cx, m_AlphaBitmapNRectDest.top * windowSize.cy,
-                        m_AlphaBitmapNRectDest.right * windowSize.cx, m_AlphaBitmapNRectDest.bottom * windowSize.cy};
+        const RECT rDst{static_cast<LONG>(m_AlphaBitmapNRectDest.left * windowSize.cx),
+                        static_cast<LONG>(m_AlphaBitmapNRectDest.top * windowSize.cy),
+                        static_cast<LONG>(m_AlphaBitmapNRectDest.right * windowSize.cx),
+                        static_cast<LONG>(m_AlphaBitmapNRectDest.bottom * windowSize.cy)};
         hr = AlphaBlt(m_pD3DDevEx, &m_AlphaBitmapRectSrc, &rDst, m_TexAlphaBitmap.pTexture, D3DTEXF_LINEAR);
     }
 
@@ -1938,8 +1940,10 @@ HRESULT CDX9VideoProcessor::FillBlack()
         D3DSURFACE_DESC desc{};
         pBackBuffer->GetDesc(&desc);
         const SIZE windowSize{m_windowRect.Size()};
-        const RECT rDst{m_AlphaBitmapNRectDest.left * windowSize.cx, m_AlphaBitmapNRectDest.top * windowSize.cy,
-                        m_AlphaBitmapNRectDest.right * windowSize.cx, m_AlphaBitmapNRectDest.bottom * windowSize.cy};
+        const RECT rDst{static_cast<LONG>(m_AlphaBitmapNRectDest.left * windowSize.cx),
+                        static_cast<LONG>(m_AlphaBitmapNRectDest.top * windowSize.cy),
+                        static_cast<LONG>(m_AlphaBitmapNRectDest.right * windowSize.cx),
+                        static_cast<LONG>(m_AlphaBitmapNRectDest.bottom * windowSize.cy)};
         hr = AlphaBlt(m_pD3DDevEx, &m_AlphaBitmapRectSrc, &rDst, m_TexAlphaBitmap.pTexture, D3DTEXF_LINEAR);
     }
 
@@ -2246,7 +2250,6 @@ HRESULT CDX9VideoProcessor::GetVPInfo(std::wstring &str)
 void CDX9VideoProcessor::Configure(const Settings_t &config)
 {
     bool changeWindow{false};
-    const bool changeDevice{false};
     bool changeVP{false};
     bool changeTextures{false};
     bool changeConvertShader{false};
@@ -2587,7 +2590,7 @@ ISubPicAllocator *CDX9VideoProcessor::GetSubPicAllocator()
 {
     if (!m_pSubPicAllocator && m_pD3DDevEx)
     {
-        m_pSubPicAllocator = new CDX9SubPicAllocator(m_pD3DDevEx, {1280, 720}, 'MPC');
+        m_pSubPicAllocator = new CDX9SubPicAllocator(m_pD3DDevEx, {1280, 720}, MpcSubPicRendererTag);
     }
     return m_pSubPicAllocator;
 }
@@ -2639,8 +2642,8 @@ void CDX9VideoProcessor::UpdatePostScaleTexures()
     m_bFinalPass = (m_bUseDither && needDither && m_TexDither.pTexture && m_pPSFinalPass);
 
     const UINT numPostScaleSteps{GetPostScaleSteps()};
-    const HRESULT hr{m_TexsPostScale.CheckCreate(m_pD3DDevEx, m_InternalTexFmt, m_windowRect.Width(),
-                                                 m_windowRect.Height(), numPostScaleSteps)};
+    [[maybe_unused]] const HRESULT hr{m_TexsPostScale.CheckCreate(m_pD3DDevEx, m_InternalTexFmt, m_windowRect.Width(),
+                                                                  m_windowRect.Height(), numPostScaleSteps)};
     // UpdateStatsPostProc();
 }
 
@@ -3421,10 +3424,11 @@ HRESULT CDX9VideoProcessor::Process(IDirect3DSurface9 *pRenderTarget, const CRec
 
     if (m_DXVA2VP.IsReady())
     {
-        const bool bNeedShaderTransform{
-            ((m_TexConvertOutput.Width != dstRect.Width()) || (m_TexConvertOutput.Height != dstRect.Height()) ||
-             m_iRotation || m_bFlip || (dstRect.left < 0) || (dstRect.top < 0) ||
-             (dstRect.right > m_windowRect.right) || (dstRect.bottom > m_windowRect.bottom))};
+        const bool bNeedShaderTransform{((m_TexConvertOutput.Width != static_cast<UINT>(dstRect.Width())) ||
+                                         (m_TexConvertOutput.Height != static_cast<UINT>(dstRect.Height())) ||
+                                         m_iRotation || m_bFlip || (dstRect.left < 0) || (dstRect.top < 0) ||
+                                         (dstRect.right > m_windowRect.right) ||
+                                         (dstRect.bottom > m_windowRect.bottom))};
 
         if (!bNeedShaderTransform && !numSteps)
         {
@@ -3570,8 +3574,6 @@ HRESULT CDX9VideoProcessor::Process(IDirect3DSurface9 *pRenderTarget, const CRec
 
 HRESULT CDX9VideoProcessor::TextureCopy(IDirect3DTexture9 *pTexture)
 {
-    HRESULT hr{};
-
     D3DSURFACE_DESC desc{};
     if (!pTexture || FAILED(pTexture->GetLevelDesc(0U, &desc)))
     {
@@ -3588,7 +3590,7 @@ HRESULT CDX9VideoProcessor::TextureCopy(IDirect3DTexture9 *pTexture)
         {{w, h, 0.5f, 2.0f}, {{1, 1}}},
     }};
 
-    hr = m_pD3DDevEx->SetTexture(0U, pTexture);
+    m_pD3DDevEx->SetTexture(0U, pTexture);
 
     return TextureBlt(m_pD3DDevEx, v, D3DTEXF_POINT);
 }
@@ -3763,6 +3765,7 @@ void CDX9VideoProcessor::UpdateStatsPresent()
         case D3DSWAPEFFECT_COPY: m_strStatsPresent.append(L"Copy"); break;
         case D3DSWAPEFFECT_OVERLAY: m_strStatsPresent.append(L"Overlay"); break;
         case D3DSWAPEFFECT_FLIPEX: m_strStatsPresent.append(L"FlipEx"); break;
+        default: break;
         }
         m_strStatsPresent.append(L", ");
         m_strStatsPresent.append(D3DFormatToString(m_d3dpp.BackBufferFormat));
@@ -3903,7 +3906,7 @@ HRESULT CDX9VideoProcessor::DrawStats(IDirect3DSurface9 *pRenderTarget)
     {
         str += std::format(L"\nScaling       : {}x{} -> {}x{}", m_srcRectWidth, m_srcRectHeight, dstW, dstH);
     }
-    if ((m_srcRectWidth != dstW) || (m_srcRectHeight != dstH))
+    if ((m_srcRectWidth != static_cast<UINT>(dstW)) || (m_srcRectHeight != static_cast<UINT>(dstH)))
     {
         if (m_DXVA2VP.IsReady() && m_bVPScaling && !m_bVPScalingUseShaders)
         {
@@ -3982,7 +3985,8 @@ HRESULT CDX9VideoProcessor::DrawStats(IDirect3DSurface9 *pRenderTarget)
     hr = m_pD3DDevEx->SetRenderTarget(0U, pRenderTarget);
 
     m_StatsBackground.Draw();
-    hr = m_Font3D.Draw2DText(m_StatsTextPoint.x, m_StatsTextPoint.y, D3DCOLOR_XRGB(255U, 255U, 255U), str.c_str());
+    hr = m_Font3D.Draw2DText(static_cast<float>(m_StatsTextPoint.x), static_cast<float>(m_StatsTextPoint.y),
+                             D3DCOLOR_XRGB(255U, 255U, 255U), str.c_str());
     static int col{m_StatsRect.right};
     if (--col < m_StatsRect.left)
     {
@@ -4068,7 +4072,7 @@ STDMETHODIMP CDX9VideoProcessor::SetAlphaBitmap(const MFVideoAlphaBitmap *pBmpPa
         {
             return E_INVALIDARG;
         }
-        DIBSECTION info{0};
+        DIBSECTION info{};
         if (!::GetObjectW(hBitmap, sizeof(DIBSECTION), &info))
         {
             return E_INVALIDARG;

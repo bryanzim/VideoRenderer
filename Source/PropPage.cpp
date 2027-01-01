@@ -521,7 +521,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO6, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iResizeStats)
                 {
-                    m_SetsPP.iResizeStats = lValue;
+                    m_SetsPP.iResizeStats = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -531,7 +531,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = ComboBox_GetCurItemData(m_hWnd, IDC_COMBO1);
                 if (lValue != m_SetsPP.iTexFormat)
                 {
-                    m_SetsPP.iTexFormat = lValue;
+                    m_SetsPP.iTexFormat = static_cast<int>(lValue);
                     SetDirty();
 #ifdef _WIN64
                     GetDlgItem(IDC_CHECK19)
@@ -547,7 +547,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO9, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iVPDeinterlacing)
                 {
-                    m_SetsPP.iVPDeinterlacing = lValue;
+                    m_SetsPP.iVPDeinterlacing = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -557,7 +557,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO8, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iVPSuperRes)
                 {
-                    m_SetsPP.iVPSuperRes = lValue;
+                    m_SetsPP.iVPSuperRes = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -567,7 +567,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO7, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iHdrToggleDisplay)
                 {
-                    m_SetsPP.iHdrToggleDisplay = lValue;
+                    m_SetsPP.iHdrToggleDisplay = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -577,7 +577,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO5, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iChromaScaling)
                 {
-                    m_SetsPP.iChromaScaling = lValue;
+                    m_SetsPP.iChromaScaling = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -587,7 +587,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO2, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iUpscaling)
                 {
-                    m_SetsPP.iUpscaling = lValue;
+                    m_SetsPP.iUpscaling = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -597,7 +597,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO3, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iDownscaling)
                 {
-                    m_SetsPP.iDownscaling = lValue;
+                    m_SetsPP.iDownscaling = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -607,7 +607,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = SendDlgItemMessageW(IDC_COMBO4, CB_GETCURSEL, 0U, 0);
                 if (lValue != m_SetsPP.iSwapEffect)
                 {
-                    m_SetsPP.iSwapEffect = lValue;
+                    m_SetsPP.iSwapEffect = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -617,7 +617,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = ComboBox_GetCurItemData(m_hWnd, IDC_COMBO_DVTM);
                 if (lValue != m_SetsPP.iHdrDoviToneMappingType)
                 {
-                    m_SetsPP.iHdrDoviToneMappingType = lValue;
+                    m_SetsPP.iHdrDoviToneMappingType = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -627,7 +627,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
                 lValue = ComboBox_GetCurItemData(m_hWnd, IDC_COMBO_SDRTM);
                 if (lValue != m_SetsPP.iSdrToneMappingType)
                 {
-                    m_SetsPP.iSdrToneMappingType = lValue;
+                    m_SetsPP.iSdrToneMappingType = static_cast<int>(lValue);
                     SetDirty();
                 }
                 return static_cast<LRESULT>(1);
@@ -697,7 +697,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
             const LRESULT lValue{SendDlgItemMessageW(IDC_SLIDER1, TBM_GETPOS, 0U, 0)};
             if (lValue != m_SetsPP.iHdrOsdBrightness)
             {
-                m_SetsPP.iHdrOsdBrightness = lValue;
+                m_SetsPP.iHdrOsdBrightness = static_cast<int>(lValue);
                 SetDirty();
             }
             return static_cast<LRESULT>(1);
@@ -708,7 +708,7 @@ INT_PTR CVRMainPPage::OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
             lValue *= SDR_NITS_STEP;
             if (lValue != m_SetsPP.iSDRDisplayNits)
             {
-                m_SetsPP.iSDRDisplayNits = lValue;
+                m_SetsPP.iSDRDisplayNits = static_cast<int>(lValue);
                 GetDlgItem(IDC_EDIT1).SetWindowTextW(std::to_wstring(m_SetsPP.iSDRDisplayNits).c_str());
                 SetDirty();
                 {

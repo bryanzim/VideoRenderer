@@ -33,7 +33,7 @@
 
 int GetBitDepth(const D3DFORMAT format)
 {
-    switch (format)
+    switch (static_cast<DWORD>(format))
     {
     case D3DFMT_X8R8G8B8:
     case D3DFMT_A8R8G8B8:
@@ -106,7 +106,7 @@ DXVA2_NominalRange CDXVA2VP::ProbeDestNominalRange(const D3DFORMAT inputD3DFmt, 
     constexpr std::uint16_t c16{c8 * 256U};
     std::uint32_t d32{0U}; // packet format
 
-    switch (inputD3DFmt)
+    switch (static_cast<DWORD>(inputD3DFmt))
     {
     case D3DFMT_NV12:
     case D3DFMT_YV12:
@@ -164,7 +164,7 @@ DXVA2_NominalRange CDXVA2VP::ProbeDestNominalRange(const D3DFORMAT inputD3DFmt, 
     {
         std::size_t planesize1{0U};
         std::size_t planesize2{0U};
-        switch (inputD3DFmt)
+        switch (static_cast<DWORD>(inputD3DFmt))
         {
         case D3DFMT_NV12:
         case D3DFMT_YV12:

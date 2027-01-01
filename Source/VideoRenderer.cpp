@@ -93,6 +93,8 @@ static constexpr const wchar_t *g_szClassName{L"VRWindow"};
 LPCWSTR g_pszOldParentWndProc{L"OldParentWndProc"};
 LPCWSTR g_pszThis{L"This"};
 
+static LRESULT CALLBACK MpcVideoRendererWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
 static void RemoveParentWndProc(HWND hWnd)
 {
     DLog(L"RemoveParentWndProc()");
@@ -587,7 +589,7 @@ HRESULT CMpcVideoRenderer::SetMediaType(const CMediaType *pmt)
     if (!inputPin->FrameInVideoMem())
     {
         CMediaType mtNew(*pmt);
-        const long ret{CalcImageSize(mtNew, true)};
+        CalcImageSize(mtNew, true);
 
         if (mtNew != mt)
         {
@@ -795,10 +797,11 @@ void CMpcVideoRenderer::UpdateDisplayInfo()
 {
     const HMONITOR hMonPrimary{::MonitorFromPoint(CPoint(0, 0), MONITOR_DEFAULTTOPRIMARY)};
 
-    MONITORINFOEXW mi{sizeof(mi)};
+    MONITORINFOEXW mi{};
+    mi.cbSize = sizeof(mi);
     ::GetMonitorInfoW(m_hMon, reinterpret_cast<MONITORINFO *>(&mi));
 
-    const bool ret{GetDisplayConfig(mi.szDevice, m_DisplayConfig)};
+    [[maybe_unused]] const bool ret{GetDisplayConfig(mi.szDevice, m_DisplayConfig)};
     if (m_hMon == hMonPrimary)
     {
         m_bPrimaryDisplay = true;
@@ -1253,7 +1256,7 @@ STDMETHODIMP CMpcVideoRenderer::GetPreferredAspectRatio(long *plAspectX, long *p
     return S_OK;
 }
 
-static LRESULT CALLBACK WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+static LRESULT CALLBACK MpcVideoRendererWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     CMpcVideoRenderer *pThis{reinterpret_cast<CMpcVideoRenderer *>(::GetWindowLongPtrW(hwnd, 0))};
     if (!pThis)
@@ -1314,11 +1317,12 @@ HRESULT CMpcVideoRenderer::Init(const bool bCreateWindow /* = false*/)
 
         if (!m_bIsD3DFullscreen)
         {
-            WNDCLASSEXW wc{sizeof(wc)};
+            WNDCLASSEXW wc{};
+            wc.cbSize = sizeof(wc);
             if (!::GetClassInfoExW(g_hInst, g_szClassName, &wc))
             {
                 wc.style = CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-                wc.lpfnWndProc = WndProc;
+                wc.lpfnWndProc = MpcVideoRendererWndProc;
                 wc.hInstance = g_hInst;
                 wc.lpszClassName = g_szClassName;
                 wc.cbWndExtra = sizeof(CMpcVideoRenderer *); // pointer size
@@ -1423,7 +1427,8 @@ STDMETHODIMP CMpcVideoRenderer::SetWindowPosition(long Left, long Top, long Widt
     if (!m_bIsD3DFullscreen)
     {
         auto hMon{::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST)};
-        MONITORINFO mi{mi.cbSize = sizeof(mi)};
+        MONITORINFO mi{};
+        mi.cbSize = sizeof(mi);
         ::GetMonitorInfoW(hMon, &mi);
         const CRect rcMonitor{mi.rcMonitor};
         auto fullScreen{((m_windowRect.Width() == rcMonitor.Width()) && (m_windowRect.Height() == rcMonitor.Height()))};
@@ -1505,8 +1510,8 @@ STDMETHODIMP CMpcVideoRenderer::GetPages(CAUUID *pPages)
 {
     CheckPointer(pPages, E_POINTER);
 
-    static const GUID guidQualityPPage{0x565DCEF2U, 0xAFC5U, 0x11D2U, 0x88U, 0x53U, 0x00U,
-                                       0x00U,       0xF8U,   0x08U,   0x83U, 0xE3U};
+    static const GUID guidQualityPPage{
+        0x565DCEF2U, 0xAFC5U, 0x11D2U, {0x88U, 0x53U, 0x00U, 0x00U, 0xF8U, 0x08U, 0x83U, 0xE3U}};
 
     pPages->cElems = GetActive() ? 3 : 1;
     pPages->pElems = static_cast<GUID *>(::CoTaskMemAlloc(sizeof(GUID) * pPages->cElems));
@@ -2132,7 +2137,7 @@ CComPtr<ISubPic> CMpcVideoRenderer::GetSubPic(REFERENCE_TIME rtStart)
     if (m_pSubPicQueue)
     {
         const auto rtNow{m_rtStartTime + rtStart};
-        const bool ret{m_pSubPicQueue->LookupSubPic(rtNow, m_filterState == State_Running, pSubPic)};
+        m_pSubPicQueue->LookupSubPic(rtNow, m_filterState == State_Running, pSubPic);
     }
     return pSubPic;
 }

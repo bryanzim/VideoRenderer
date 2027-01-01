@@ -173,6 +173,7 @@ HRESULT DumpTexture2D(ID3D11DeviceContext *pDeviceContext, ID3D11Texture2D *pTex
             case DXGI_FORMAT_B8G8R8A8_UNORM:
             case DXGI_FORMAT_AYUV: bitdepth = 32U; break;
             case DXGI_FORMAT_NV12: height = height * 3 / 2; break;
+            default: break;
             }
 
             hr = SaveToBMP(reinterpret_cast<BYTE *>(mappedResource.pData), mappedResource.RowPitch, width, height,

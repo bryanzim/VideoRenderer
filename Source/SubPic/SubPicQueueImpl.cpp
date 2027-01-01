@@ -237,7 +237,7 @@ STDMETHODIMP CSubPicQueue::Invalidate(REFERENCE_TIME rtInvalidate)
     m_rtNowLast = LONGLONG_ERROR;
 
     {
-        const std::lock_guard<std::mutex> lock{m_mutexSubpic};
+        const std::lock_guard<std::mutex> subpicLock{m_mutexSubpic};
         if (m_pSubPic && (m_pSubPic->GetStop() > rtInvalidate))
         {
             m_pSubPic.Release();
@@ -566,7 +566,7 @@ REFERENCE_TIME CSubPicQueue::GetCurrentRenderingTime()
 DWORD CSubPicQueue::ThreadProc()
 {
     const bool bDisableAnim{m_bDisableAnim};
-    SetThreadName(static_cast<DWORD>(-1U), "Subtitle Renderer Thread");
+    SetThreadName(0xFFFFFFFFU, "Subtitle Renderer Thread");
     ::SetThreadPriority(m_hThread, bDisableAnim ? THREAD_PRIORITY_LOWEST : THREAD_PRIORITY_ABOVE_NORMAL);
 
     bool bWaitForEvent{false};

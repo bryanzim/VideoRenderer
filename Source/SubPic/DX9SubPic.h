@@ -25,6 +25,9 @@
 
 #include <deque>
 
+// Packed MSVC layout of the 'MPC' renderer tag. 0 means the player owns the device.
+constexpr int MpcSubPicRendererTag{('M' << 16) | ('P' << 8) | 'C'};
+
 class CDX9SubPicAllocator;
 class CDX9SubPic : public CSubPicImpl
 {

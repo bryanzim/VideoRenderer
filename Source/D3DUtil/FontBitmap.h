@@ -182,7 +182,8 @@ class CFontBitmapGDI
                         hr = E_FAIL;
                         break;
                     }
-                    RECT rect{X, Y, X + charSizes[idx].cx, Y + charSizes[idx].cy};
+                    RECT rect{static_cast<LONG>(X), static_cast<LONG>(Y), static_cast<LONG>(X + charSizes[idx].cx),
+                              static_cast<LONG>(Y + charSizes[idx].cy)};
                     m_charCoords.emplace_back(rect);
                     ++idx;
                 }
@@ -344,7 +345,7 @@ class CFontBitmapDWrite
         HRESULT hr{m_pDWriteFactory->CreateTextFormat(
             fontName, nullptr, (fontFlags & D3DFONT_BOLD) ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_NORMAL,
             (fontFlags & D3DFONT_ITALIC) ? DWRITE_FONT_STYLE_ITALIC : DWRITE_FONT_STYLE_NORMAL,
-            DWRITE_FONT_STRETCH_NORMAL, fontHeight,
+            DWRITE_FONT_STRETCH_NORMAL, static_cast<FLOAT>(fontHeight),
             L"", // locale
             &pTextFormat)};
         if (FAILED(hr))
@@ -461,7 +462,8 @@ class CFontBitmapDWrite
                     {
                         break;
                     }
-                    RECT rect{X, Y, X + charSizes[idx].cx, Y + charSizes[idx].cy};
+                    RECT rect{static_cast<LONG>(X), static_cast<LONG>(Y), static_cast<LONG>(X + charSizes[idx].cx),
+                              static_cast<LONG>(Y + charSizes[idx].cy)};
                     m_charCoords.emplace_back(rect);
                     ++idx;
                 }
@@ -557,7 +559,7 @@ class CFontBitmapDWrite
             return hr;
         }
 
-        WICRect rcLock{0, 0, w, h};
+        WICRect rcLock{0, 0, static_cast<INT>(w), static_cast<INT>(h)};
         hr = m_pWICBitmap->Lock(&rcLock, WICBitmapLockRead, &m_pWICBitmapLock);
         if (S_OK == hr)
         {

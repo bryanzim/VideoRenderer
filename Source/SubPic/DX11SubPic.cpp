@@ -68,7 +68,7 @@ struct VERTEX
     bih.biSize = sizeof(BITMAPINFOHEADER);
     bih.biWidth = width;
     bih.biHeight = -static_cast<LONG>(height);
-    bih.biBitCount = bitdepth;
+    bih.biBitCount = static_cast<WORD>(bitdepth);
     bih.biPlanes = 1U;
     bih.biSizeImage = DIBSIZE(bih);
 
@@ -226,7 +226,8 @@ STDMETHODIMP CDX11SubPic::CopyTo(ISubPic *pSubPic)
 
     CRect copyRect{m_rcDirty};
     copyRect.InflateRect(1, 1);
-    const RECT subpicRect{0, 0, std::min(pDstMemPic->w, m_MemPic.w), std::min(pDstMemPic->h, m_MemPic.h)};
+    const RECT subpicRect{0, 0, static_cast<LONG>(std::min(pDstMemPic->w, m_MemPic.w)),
+                          static_cast<LONG>(std::min(pDstMemPic->h, m_MemPic.h))};
     if (!copyRect.IntersectRect(copyRect, &subpicRect))
     {
         return S_FALSE;
@@ -554,7 +555,7 @@ HRESULT CDX11SubPicAllocator::Render(const MemPic_t &memPic, const CRect &dirtyR
     if (stretching)
     {
         copyRect.InflateRect(1, 1);
-        const RECT subpicRect{0, 0, memPic.w, memPic.h};
+        const RECT subpicRect{0, 0, static_cast<LONG>(memPic.w), static_cast<LONG>(memPic.h)};
         EXECUTE_ASSERT(copyRect.IntersectRect(copyRect, &subpicRect));
     }
 
@@ -586,7 +587,8 @@ HRESULT CDX11SubPicAllocator::Render(const MemPic_t &memPic, const CRect &dirtyR
     }
     else
     {
-        const D3D11_BOX dstBox{copyRect.left, copyRect.top, 0U, copyRect.right, copyRect.bottom, 1U};
+        const D3D11_BOX dstBox{static_cast<UINT>(copyRect.left),  static_cast<UINT>(copyRect.top),    0U,
+                               static_cast<UINT>(copyRect.right), static_cast<UINT>(copyRect.bottom), 1U};
         pDeviceContext->UpdateSubresource(m_pOutputTexture, 0U, &dstBox, src, memPic.w * 4U, 0U);
     }
 
@@ -631,10 +633,10 @@ HRESULT CDX11SubPicAllocator::Render(const MemPic_t &memPic, const CRect &dirtyR
     pDeviceContext->OMSetBlendState(m_pAlphaBlendState, nullptr, D3D11_DEFAULT_SAMPLE_MASK);
 
     D3D11_VIEWPORT vp{};
-    vp.TopLeftX = dstRect.left;
-    vp.TopLeftY = dstRect.top;
-    vp.Width = dstRect.Width();
-    vp.Height = dstRect.Height();
+    vp.TopLeftX = static_cast<FLOAT>(dstRect.left);
+    vp.TopLeftY = static_cast<FLOAT>(dstRect.top);
+    vp.Width = static_cast<FLOAT>(dstRect.Width());
+    vp.Height = static_cast<FLOAT>(dstRect.Height());
     vp.MinDepth = 0.0f;
     vp.MaxDepth = 1.0f;
     pDeviceContext->RSSetViewports(1U, &vp);
@@ -670,7 +672,7 @@ bool CDX11SubPicAllocator::Alloc(bool fStatic, ISubPic **ppSubPic)
 
     if (!fStatic)
     {
-        const CAutoLock cAutoLock{&ms_SurfaceQueueLock};
+        const CAutoLock cSurfaceQueueLock{&ms_SurfaceQueueLock};
         if (!m_FreeSurfaces.empty())
         {
             pMemPic = std::move(m_FreeSurfaces.front());
@@ -704,7 +706,7 @@ bool CDX11SubPicAllocator::Alloc(bool fStatic, ISubPic **ppSubPic)
 
     if (!fStatic)
     {
-        const CAutoLock cAutoLock{&ms_SurfaceQueueLock};
+        const CAutoLock cAllocatedSurfacesLock{&ms_SurfaceQueueLock};
         m_AllocatedSurfaces.push_front(static_cast<CDX11SubPic *>(*ppSubPic));
     }
 

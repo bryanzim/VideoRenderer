@@ -112,7 +112,7 @@ class CD3D11Dots
     virtual inline void DrawPrimitive()
     {
         m_pDeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_POINTLIST);
-        m_pDeviceContext->Draw(m_Vertices.size(), 0U);
+        m_pDeviceContext->Draw(static_cast<UINT>(m_Vertices.size()), 0U);
     }
 
   public:
@@ -147,7 +147,7 @@ class CD3D11Lines : public CD3D11Dots
     inline void DrawPrimitive() override
     {
         m_pDeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-        m_pDeviceContext->Draw(m_Vertices.size(), 0U);
+        m_pDeviceContext->Draw(static_cast<UINT>(m_Vertices.size()), 0U);
     }
 };
 
@@ -164,6 +164,6 @@ class CD3D11Polyline : public CD3D11Dots
     inline void DrawPrimitive() override
     {
         m_pDeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINESTRIP);
-        m_pDeviceContext->Draw(m_Vertices.size(), 0U);
+        m_pDeviceContext->Draw(static_cast<UINT>(m_Vertices.size()), 0U);
     }
 };

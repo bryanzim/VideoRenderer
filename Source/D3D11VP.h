@@ -52,7 +52,7 @@ class VideoTextureBuffer
     explicit VideoTextureBuffer() = default;
     ~VideoTextureBuffer() { ReleaseTextures(); }
 
-    [[nodiscard]] const UINT Size() const noexcept { return static_cast<UINT>(m_Textures.size()); }
+    [[nodiscard]] UINT Size() const noexcept { return static_cast<UINT>(m_Textures.size()); }
 
     void Clear()
     {
@@ -140,7 +140,7 @@ class VideoInputData
   public:
     explicit VideoInputData() = default;
 
-    [[nodiscard]] const UINT Size() const noexcept { return static_cast<UINT>(m_InputViews.size()); }
+    [[nodiscard]] UINT Size() const noexcept { return static_cast<UINT>(m_InputViews.size()); }
 
     void Clear()
     {

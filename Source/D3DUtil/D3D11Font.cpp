@@ -352,8 +352,8 @@ HRESULT CD3D11Font::Draw2DText(ID3D11RenderTargetView *pRenderTargetView, const 
     D3D11_VIEWPORT VP{};
     VP.TopLeftX = 0;
     VP.TopLeftY = 0;
-    VP.Width = rtSize.cx;
-    VP.Height = rtSize.cy;
+    VP.Width = static_cast<FLOAT>(rtSize.cx);
+    VP.Height = static_cast<FLOAT>(rtSize.cy);
     VP.MinDepth = 0.0f;
     VP.MaxDepth = 1.0f;
     m_pDeviceContext->RSSetViewports(1U, &VP);

@@ -717,7 +717,7 @@ HRESULT GetShaderConvertColor(const bool bDX11, const UINT width, const long tex
     const bool packed422{((fmtParams.cformat == CF_YUY2) || (fmtParams.cformat == CF_UYVY) ||
                           (fmtParams.cformat == CF_Y210) || (fmtParams.cformat == CF_Y216) ||
                           (fmtParams.cformat == CF_v210))};
-    const bool fix422{(packed422 && (texW * 2 == width))};
+    const bool fix422{(packed422 && (texW * 2 == static_cast<long>(width)))};
 
     code += std::format("#define w {}\n", fix422 ? width : texW);
     code += std::format("#define dx (1.0/{})\n", texW);

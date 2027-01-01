@@ -192,10 +192,11 @@ bool GetDisplayConfig(const wchar_t *displayName, DisplayConfig_t &displayConfig
                         }
                         else
                         {
-                            DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO color_info{
-                                {DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO, sizeof(color_info), mode.adapterId,
-                                 mode.id},
-                                {}};
+                            DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO color_info{};
+                            color_info.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO;
+                            color_info.header.size = sizeof(color_info);
+                            color_info.header.adapterId = mode.adapterId;
+                            color_info.header.id = mode.id;
                             res = ::DisplayConfigGetDeviceInfo(&color_info.header);
                             if (ERROR_SUCCESS == res)
                             {
@@ -219,11 +220,11 @@ bool GetDisplayConfig(const wchar_t *displayName, DisplayConfig_t &displayConfig
                     displayConfig.outputTechnology = path.targetInfo.outputTechnology;
                     std::memcpy(displayConfig.displayName, source.viewGdiDeviceName, sizeof(displayConfig.displayName));
 
-                    DISPLAYCONFIG_TARGET_DEVICE_NAME name{
-                        {DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, sizeof(name), path.sourceInfo.adapterId,
-                         path.targetInfo.id},
-                        {},
-                    };
+                    DISPLAYCONFIG_TARGET_DEVICE_NAME name{};
+                    name.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME;
+                    name.header.size = sizeof(name);
+                    name.header.adapterId = path.sourceInfo.adapterId;
+                    name.header.id = path.targetInfo.id;
                     res = ::DisplayConfigGetDeviceInfo(&name.header);
                     if (ERROR_SUCCESS == res)
                     {
@@ -326,9 +327,11 @@ bool GetDisplayConfigs(std::vector<DisplayConfig_t> &displayConfigs)
                 }
                 else
                 {
-                    DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO color_info{{DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO,
-                                                                      sizeof(color_info), mode.adapterId, mode.id},
-                                                                     {}};
+                    DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO color_info{};
+                    color_info.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO;
+                    color_info.header.size = sizeof(color_info);
+                    color_info.header.adapterId = mode.adapterId;
+                    color_info.header.id = mode.id;
                     res = ::DisplayConfigGetDeviceInfo(&color_info.header);
                     if (ERROR_SUCCESS == res)
                     {

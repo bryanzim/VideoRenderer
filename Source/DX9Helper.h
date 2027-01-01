@@ -37,6 +37,8 @@ struct Tex_t
     UINT Width{0U};
     UINT Height{0U};
 
+    virtual ~Tex_t() = default;
+
     [[nodiscard]] HRESULT CheckCreate(IDirect3DDevice9Ex *pDevice, const D3DFORMAT format, const UINT width,
                                       const UINT height, const DWORD usage)
     {

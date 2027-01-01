@@ -61,27 +61,27 @@ class CVideoRendererInputPin
 
     // CUnknown
     DECLARE_IUNKNOWN
-    STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void **ppv);
+    STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void **ppv) override;
 
     // CBaseInputPin
-    STDMETHODIMP GetAllocator(IMemAllocator **ppAllocator);
-    STDMETHODIMP GetAllocatorRequirements(ALLOCATOR_PROPERTIES *pProps);
-    STDMETHODIMP ReceiveConnection(IPin *pConnector, const AM_MEDIA_TYPE *pmt);
+    STDMETHODIMP GetAllocator(IMemAllocator **ppAllocator) override;
+    STDMETHODIMP GetAllocatorRequirements(ALLOCATOR_PROPERTIES *pProps) override;
+    STDMETHODIMP ReceiveConnection(IPin *pConnector, const AM_MEDIA_TYPE *pmt) override;
 
     STDMETHODIMP NewSegment(REFERENCE_TIME startTime, REFERENCE_TIME stopTime, double rate) override;
     STDMETHODIMP BeginFlush() override;
 
     // IMFGetService
-    STDMETHODIMP GetService(REFGUID guidService, REFIID riid, LPVOID *ppvObject);
+    STDMETHODIMP GetService(REFGUID guidService, REFIID riid, LPVOID *ppvObject) override;
 
     // IDirectXVideoMemoryConfiguration
-    STDMETHODIMP GetAvailableSurfaceTypeByIndex(DWORD dwTypeIndex, DXVA2_SurfaceType *pdwType);
-    STDMETHODIMP SetSurfaceType(DXVA2_SurfaceType dwType);
+    STDMETHODIMP GetAvailableSurfaceTypeByIndex(DWORD dwTypeIndex, DXVA2_SurfaceType *pdwType) override;
+    STDMETHODIMP SetSurfaceType(DXVA2_SurfaceType dwType) override;
 
     // ID3D11DecoderConfiguration
     STDMETHODIMP ActivateD3D11Decoding(ID3D11Device *pDevice, ID3D11DeviceContext *pContext, HANDLE hMutex,
-                                       UINT nFlags);
-    UINT STDMETHODCALLTYPE GetD3D11AdapterIndex();
+                                       UINT nFlags) override;
+    UINT STDMETHODCALLTYPE GetD3D11AdapterIndex() override;
 
     void SetNewMediaType(const CMediaType &mt);
     void ClearNewMediaType();

@@ -27,13 +27,13 @@ enum PROCESSOR_FEATURES
     CPU_AVX2 = (1 << 7),
 };
 
-[[nodiscard]] const int GetType();
-[[nodiscard]] const int GetFeatures();
-[[nodiscard]] const DWORD GetProcessorNumber();
+[[nodiscard]] int GetType();
+[[nodiscard]] int GetFeatures();
+[[nodiscard]] DWORD GetProcessorNumber();
 
-[[nodiscard]] const bool HaveSSSE3();
-[[nodiscard]] const bool HaveSSE41();
-[[nodiscard]] const bool HaveSSE42();
-[[nodiscard]] const bool HaveAVX();
-[[nodiscard]] const bool HaveAVX2();
+[[nodiscard]] bool HaveSSSE3();
+[[nodiscard]] bool HaveSSE41();
+[[nodiscard]] bool HaveSSE42();
+[[nodiscard]] bool HaveAVX();
+[[nodiscard]] bool HaveAVX2();
 } // namespace CPUInfo

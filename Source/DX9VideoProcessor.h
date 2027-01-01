@@ -42,7 +42,7 @@ class CDX9VideoProcessor : public CVideoProcessor
     CComPtr<IDirect3DDeviceManager9> m_pD3DDeviceManager{};
     UINT m_nResetTocken{0U};
 
-    D3DDISPLAYMODEEX m_DisplayMode{sizeof(D3DDISPLAYMODEEX)};
+    D3DDISPLAYMODEEX m_DisplayMode{sizeof(D3DDISPLAYMODEEX), 0U, 0U, 0U, D3DFMT_UNKNOWN, D3DSCANLINEORDERING_UNKNOWN};
     D3DPRESENT_PARAMETERS m_d3dpp{};
 
     // DXVA2 Video Processor

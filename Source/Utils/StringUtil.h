@@ -16,24 +16,28 @@
 
 inline void str_tolower(std::string &s)
 {
-    std::transform(s.begin(), s.end(), s.begin(), [](const unsigned char c) { return std::tolower(c); });
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](const unsigned char c) { return static_cast<char>(std::tolower(c)); });
     // char for std::tolower should be converted to unsigned char
 }
 
 inline void str_toupper(std::string &s)
 {
-    std::transform(s.begin(), s.end(), s.begin(), [](const unsigned char c) { return std::toupper(c); });
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](const unsigned char c) { return static_cast<char>(std::toupper(c)); });
     // char for std::toupper should be converted to unsigned char
 }
 
 inline void str_tolower(std::wstring &s)
 {
-    std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](const wchar_t c) { return static_cast<wchar_t>(std::towlower(c)); });
 }
 
 inline void str_toupper(std::wstring &s)
 {
-    std::transform(s.begin(), s.end(), s.begin(), ::toupper);
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](const wchar_t c) { return static_cast<wchar_t>(std::towupper(c)); });
 }
 
 inline void str_tolower_all(std::wstring &s)

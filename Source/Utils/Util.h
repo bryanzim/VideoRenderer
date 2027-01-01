@@ -122,5 +122,5 @@ template <typename T> [[nodiscard]] inline T round_pow2(const T number, const T 
 
 HRESULT GetDataFromResource(LPVOID &data, DWORD &size, const UINT resid);
 
-// Usage: SetThreadName ((DWORD)-1, "MainThread");
+// Usage: SetThreadName(0xFFFFFFFFU, "MainThread");
 void SetThreadName(const DWORD dwThreadID, const char *threadName);

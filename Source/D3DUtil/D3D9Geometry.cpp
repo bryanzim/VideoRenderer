@@ -113,8 +113,10 @@ HRESULT CD3D9Quadrilateral::Draw()
 
 HRESULT CD3D9Rectangle::Set(const RECT &rect, const D3DCOLOR color)
 {
-    return CD3D9Quadrilateral::Set(rect.left, rect.top, rect.right, rect.top, rect.right, rect.bottom, rect.left,
-                                   rect.bottom, color);
+    return CD3D9Quadrilateral::Set(static_cast<float>(rect.left), static_cast<float>(rect.top),
+                                   static_cast<float>(rect.right), static_cast<float>(rect.top),
+                                   static_cast<float>(rect.right), static_cast<float>(rect.bottom),
+                                   static_cast<float>(rect.left), static_cast<float>(rect.bottom), color);
 }
 
 //
@@ -135,7 +137,8 @@ HRESULT CD3D9Stripe::Set(const int x1, const int y1, const int x2, const int y2,
     const float x4{x1 + xt};
     const float y4{y1 + yt};
 
-    return CD3D9Quadrilateral::Set(x1, y1, x2, y2, x3, y3, x4, y4, color);
+    return CD3D9Quadrilateral::Set(static_cast<float>(x1), static_cast<float>(y1), static_cast<float>(x2),
+                                   static_cast<float>(y2), x3, y3, x4, y4, color);
 }
 
 //

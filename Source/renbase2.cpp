@@ -6,7 +6,7 @@
 
 int inline TimeDiff(const REFERENCE_TIME rt)
 {
-    return std::clamp(rt, -(50 * UNITS), 50 * UNITS);
+    return static_cast<int>(std::clamp(rt, -(50 * UNITS), 50 * UNITS));
 }
 
 CBaseVideoRenderer2::CBaseVideoRenderer2(REFCLSID RenderClass,       // CLSID for this renderer
@@ -16,10 +16,8 @@ CBaseVideoRenderer2::CBaseVideoRenderer2(REFCLSID RenderClass,       // CLSID fo
     : // General OLE return code
 
     CBaseRenderer(RenderClass, pName, pUnk, phr)
-    ,
-    // m_cFramesDropped(0),
-    m_cFramesDrawn{0}
-    , m_bSupplierHandlingQuality{FALSE}
+    , m_bSupplierHandlingQuality{FALSE} // m_cFramesDropped(0),
+    , m_cFramesDrawn{0}
 {
     ResetStreamingTimes();
 #ifdef _DEBUG
@@ -926,7 +924,7 @@ int isqrt_(int x)
 {
     int s{1};
     // Make s an initial guess for sqrt(x)
-    if (x > 0x40000000U)
+    if (x > 0x40000000)
     {
         s = 0x8000; // prevent any conceivable closed loop
     }

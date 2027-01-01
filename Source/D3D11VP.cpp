@@ -486,7 +486,7 @@ HRESULT CD3D11VP::InitVideoProcessor(const DXGI_FORMAT inputFmt, const UINT widt
     // disable automatic video quality by driver
     m_pVideoContext->VideoProcessorSetStreamAutoProcessingMode(m_pVideoProcessor, 0U, FALSE);
     // Output background color (black)
-    static const D3D11_VIDEO_COLOR backgroundColor{0.0f, 0.0f, 0.0f, 1.0f};
+    static const D3D11_VIDEO_COLOR backgroundColor{{{0.0f, 0.0f, 0.0f, 1.0f}}};
     m_pVideoContext->VideoProcessorSetOutputBackgroundColor(m_pVideoProcessor, FALSE, &backgroundColor);
 
     if (m_pVideoProcessorEnum1)
@@ -644,8 +644,8 @@ void CD3D11VP::SetInputVideoData(ID3D11Texture2D *pTexture, IMediaSample *pSampl
         D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC inputViewDesc{};
         inputViewDesc.ViewDimension = D3D11_VPIV_DIMENSION_TEXTURE2D;
         inputViewDesc.Texture2D.ArraySlice = ArraySlice;
-        auto hr{m_pVideoDevice->CreateVideoProcessorInputView(texture, m_pVideoProcessorEnum, &inputViewDesc,
-                                                              &inputDecoderView)};
+        [[maybe_unused]] auto hr{m_pVideoDevice->CreateVideoProcessorInputView(texture, m_pVideoProcessorEnum,
+                                                                               &inputViewDesc, &inputDecoderView)};
         DLogIf(FAILED(hr), L"CD3D11VP::SetInputVideoData() : CreateVideoProcessorInputView() failed with error {}",
                HR2Str(hr));
     }

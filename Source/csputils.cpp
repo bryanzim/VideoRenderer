@@ -150,6 +150,7 @@ float mp_trc_nom_peak(const mp_csp_trc trc)
     case MP_CSP_TRC_V_LOG: return 46.0855;
     case MP_CSP_TRC_S_LOG1: return 6.52;
     case MP_CSP_TRC_S_LOG2: return 9.212;
+    default: break;
     }
 
     return 1.0;
@@ -432,7 +433,7 @@ void mp_get_csp_matrix(const mp_csp_params *params, mp_cmat *m)
     const yuvlevels yuvfull{0 * s, 255 * s, 255 * s, 128 * s};
     const yuvlevels anyfull{0 * s, 255 * s, 255 * s / 2, 0}; // cmax picked to make cmul=ymul
     yuvlevels yuvlev{};
-    switch (levels_in)
+    switch (static_cast<int>(levels_in))
     {
     case MP_CSP_LEVELS_TV: yuvlev = yuvlim; break;
     case MP_CSP_LEVELS_PC: yuvlev = yuvfull; break;
@@ -468,13 +469,13 @@ void mp_get_csp_matrix(const mp_csp_params *params, mp_cmat *m)
 
     for (int i{0}; i < 3; ++i)
     {
-        m->m[i][0U] *= ymul;
-        m->m[i][1U] *= cmul;
-        m->m[i][2U] *= cmul;
+        m->m[i][0U] *= static_cast<float>(ymul);
+        m->m[i][1U] *= static_cast<float>(cmul);
+        m->m[i][2U] *= static_cast<float>(cmul);
         // Set c so that Y=umin,UV=cmid maps to RGB=min (black to black),
         // also add brightness offset (black lift)
-        m->c[i] =
-            rgblev.min - m->m[i][0U] * yuvlev.ymin - (m->m[i][1U] + m->m[i][2U]) * yuvlev.cmid + params->brightness;
+        m->c[i] = static_cast<float>(rgblev.min - m->m[i][0U] * yuvlev.ymin -
+                                     (m->m[i][1U] + m->m[i][2U]) * yuvlev.cmid + params->brightness);
     }
 }
 

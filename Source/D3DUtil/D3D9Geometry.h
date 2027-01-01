@@ -96,7 +96,10 @@ class CD3D9Dots
 
     virtual inline bool CheckNumPoints(const UINT num) { return (num > 0U); }
 
-    virtual inline HRESULT DrawPrimitive() { return m_pDevice->DrawPrimitive(D3DPT_POINTLIST, 0U, m_Vertices.size()); }
+    virtual inline HRESULT DrawPrimitive()
+    {
+        return m_pDevice->DrawPrimitive(D3DPT_POINTLIST, 0U, static_cast<UINT>(m_Vertices.size()));
+    }
 
   public:
     explicit CD3D9Dots() = default;
@@ -129,7 +132,7 @@ class CD3D9Lines : public CD3D9Dots
 
     inline HRESULT DrawPrimitive() override
     {
-        return m_pDevice->DrawPrimitive(D3DPT_LINELIST, 0U, m_Vertices.size() / 2U);
+        return m_pDevice->DrawPrimitive(D3DPT_LINELIST, 0U, static_cast<UINT>(m_Vertices.size() / 2U));
     }
 };
 
@@ -145,6 +148,6 @@ class CD3D9Polyline : public CD3D9Dots
 
     inline HRESULT DrawPrimitive() override
     {
-        return m_pDevice->DrawPrimitive(D3DPT_LINESTRIP, 0U, m_Vertices.size() - 1U);
+        return m_pDevice->DrawPrimitive(D3DPT_LINESTRIP, 0U, static_cast<UINT>(m_Vertices.size() - 1U));
     }
 };

@@ -110,7 +110,7 @@ std::wstring MediaType2Str(const CMediaType *pmt)
 
 const wchar_t *D3DFormatToString(const D3DFORMAT format)
 {
-    switch (format)
+    switch (static_cast<DWORD>(format))
     {
     case D3DFMT_A8R8G8B8: return L"A8R8G8B8";
     case D3DFMT_X8R8G8B8: return L"X8R8G8B8";
@@ -147,7 +147,7 @@ const wchar_t *D3DFormatToString(const D3DFORMAT format)
 
 const wchar_t *DXGIFormatToString(const DXGI_FORMAT format)
 {
-    switch (format)
+    switch (static_cast<UINT>(format))
     {
     case DXGI_FORMAT_R16G16B16A16_FLOAT: return L"R16G16B16A16_FLOAT";
     case DXGI_FORMAT_R16G16B16A16_UNORM: return L"R16G16B16A16_UNORM";
@@ -465,7 +465,7 @@ const FmtConvParams_t &GetFmtConvParams(const CMediaType *pmt)
 
 CopyFrameDataFn GetCopyPlaneFunction(const FmtConvParams_t &params, const int vp)
 {
-    switch (params.cformat)
+    switch (static_cast<int>(params.cformat))
     {
     case CF_v210: return CopyFrameV210;
     case CF_YV12:
@@ -501,7 +501,7 @@ CopyFrameDataFn GetCopyPlaneFunction(const FmtConvParams_t &params, const int vp
 
 void CopyPlaneAsIs(const UINT lines, BYTE *dst, const UINT dst_pitch, const BYTE *src, const int src_pitch)
 {
-    if (dst_pitch == src_pitch)
+    if ((src_pitch >= 0) && (dst_pitch == static_cast<UINT>(src_pitch)))
     {
         std::memcpy(dst, src, dst_pitch * lines);
         return;
@@ -519,7 +519,7 @@ void CopyPlaneAsIs(const UINT lines, BYTE *dst, const UINT dst_pitch, const BYTE
 
 void CopyGpuFrame_SSE41(const UINT lines, BYTE *dst, const UINT dst_pitch, const BYTE *src, const int src_pitch)
 {
-    if (dst_pitch == src_pitch)
+    if ((src_pitch >= 0) && (dst_pitch == static_cast<UINT>(src_pitch)))
     {
         gpu_memcpy(dst, src, dst_pitch * lines);
         return;
@@ -795,7 +795,7 @@ void CopyFrameYV12(const UINT lines, BYTE *dst, UINT dst_pitch, const BYTE *src,
 {
     ASSERT(src_pitch > 0);
 
-    if (dst_pitch == src_pitch)
+    if ((src_pitch >= 0) && (dst_pitch == static_cast<UINT>(src_pitch)))
     {
         std::memcpy(dst, src, dst_pitch * lines);
         return;
@@ -1216,7 +1216,7 @@ HRESULT SaveToBMP(const BYTE *src, const UINT src_pitch, const UINT width, const
         bih->biSize = sizeof(BITMAPINFOHEADER);
         bih->biWidth = width;
         bih->biHeight = -static_cast<LONG>(height); // top-down RGB bitmap
-        bih->biBitCount = bitdepth;
+        bih->biBitCount = static_cast<WORD>(bitdepth);
         bih->biPlanes = 1U;
         bih->biSizeImage = DIBSIZE(*bih);
         bih->biClrUsed = tablecolors;

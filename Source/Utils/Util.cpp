@@ -13,12 +13,11 @@
 
 static bool IsWindows11OrGreater(DWORD dwBuildNumber)
 {
-    OSVERSIONINFOEXW osvi{
-        .dwOSVersionInfoSize = sizeof(osvi),
-        .dwMajorVersion = HIBYTE(_WIN32_WINNT_WIN10),
-        .dwMinorVersion = LOBYTE(_WIN32_WINNT_WIN10),
-        .dwBuildNumber = dwBuildNumber,
-    };
+    OSVERSIONINFOEXW osvi{};
+    osvi.dwOSVersionInfoSize = sizeof(osvi);
+    osvi.dwMajorVersion = HIBYTE(_WIN32_WINNT_WIN10);
+    osvi.dwMinorVersion = LOBYTE(_WIN32_WINNT_WIN10);
+    osvi.dwBuildNumber = dwBuildNumber;
     const DWORDLONG dwlConditionMask{
         ::VerSetConditionMask(::VerSetConditionMask(::VerSetConditionMask(0, VER_MAJORVERSION, VER_GREATER_EQUAL),
                                                     VER_MINORVERSION, VER_GREATER_EQUAL),
@@ -44,11 +43,10 @@ static LPCWSTR GetWinVer()
         {16299, L"10 1709"}, {15063, L"10 1703"}, {14393, L"10 1607"}, {10586, L"10 1511"}, {10240, L"10 1507"},
     }};
 
-    OSVERSIONINFOEXW osvi{
-        .dwOSVersionInfoSize = sizeof(osvi),
-        .dwMajorVersion = HIBYTE(_WIN32_WINNT_WIN10),
-        .dwMinorVersion = LOBYTE(_WIN32_WINNT_WIN10),
-    };
+    OSVERSIONINFOEXW osvi{};
+    osvi.dwOSVersionInfoSize = sizeof(osvi);
+    osvi.dwMajorVersion = HIBYTE(_WIN32_WINNT_WIN10);
+    osvi.dwMinorVersion = LOBYTE(_WIN32_WINNT_WIN10);
     const DWORDLONG dwlConditionMask{
         ::VerSetConditionMask(::VerSetConditionMask(::VerSetConditionMask(0, VER_MAJORVERSION, VER_GREATER_EQUAL),
                                                     VER_MINORVERSION, VER_GREATER_EQUAL),
@@ -99,10 +97,12 @@ std::wstring HR2Str(const HRESULT hr)
 {
     std::wstring str{};
 #define UNPACK_VALUE(VALUE) \
-    case VALUE: str = L#VALUE; break;
-#define UNPACK_HR_WIN32(VALUE) \
-    case (((VALUE) & 0x0000FFFFU) | (FACILITY_WIN32 << 16U) | 0x80000000U): str = L#VALUE; break;
-    switch (hr)
+    case static_cast<std::uint32_t>(VALUE): str = L#VALUE; break;
+#define UNPACK_HR_WIN32(VALUE)                                                                          \
+    case static_cast<std::uint32_t>((((VALUE) & 0x0000FFFFU) | (FACILITY_WIN32 << 16U) | 0x80000000U)): \
+        str = L#VALUE;                                                                                  \
+        break;
+    switch (static_cast<std::uint32_t>(hr))
     {
         // Common HRESULT Values https://learn.microsoft.com/en-us/windows/win32/seccrypto/common-hresult-values
         UNPACK_VALUE(S_OK);
@@ -197,7 +197,7 @@ HRESULT GetDataFromResource(LPVOID &data, DWORD &size, const UINT resid)
 
 // https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-set-a-thread-name-in-native-code
 //
-// Usage: SetThreadName ((DWORD)-1, "MainThread");
+// Usage: SetThreadName(0xFFFFFFFFU, "MainThread");
 //
 const DWORD MS_VC_EXCEPTION{0x406D1388U};
 #pragma pack(push, 8)

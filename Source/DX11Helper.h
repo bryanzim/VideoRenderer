@@ -48,6 +48,8 @@ struct Tex2D_t
     D3D11_TEXTURE2D_DESC desc{};
     CComPtr<ID3D11ShaderResourceView> pShaderResource{};
 
+    virtual ~Tex2D_t() = default;
+
     [[nodiscard]] HRESULT CheckCreate(ID3D11Device *pDevice, const DXGI_FORMAT format, const UINT width,
                                       const UINT height, const Tex2DType type)
     {

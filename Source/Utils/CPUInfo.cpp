@@ -49,14 +49,9 @@ static int GetCPUInfo()
     bool HW_SSSE3{false};
     bool HW_SSE41{false};
     bool HW_SSE42{false};
-    bool HW_SSE4a{false};
-    bool HW_AES{false};
 
     //  SIMD: 256-bit
     bool HW_AVX{false};
-    bool HW_XOP{false};
-    bool HW_FMA3{false};
-    bool HW_FMA4{false};
     bool HW_AVX2{false};
 
     std::array<int, 4U> info{};
@@ -79,11 +74,8 @@ static int GetCPUInfo()
         }
     }
 
-    cpuid(info, 0x80000000U);
-    const unsigned nExIds{static_cast<unsigned>(info[0U])};
-
     //  Detect Features
-    if (nIds >= 0x00000001U)
+    if (nIds >= 1)
     {
         cpuid(info, 0x00000001U);
         HW_SSE = (info[3U] & (static_cast<int>(1) << 25)) != 0;
@@ -93,7 +85,6 @@ static int GetCPUInfo()
         HW_SSSE3 = (info[2U] & (static_cast<int>(1) << 9)) != 0;
         HW_SSE41 = (info[2U] & (static_cast<int>(1) << 19)) != 0;
         HW_SSE42 = (info[2U] & (static_cast<int>(1) << 20)) != 0;
-        HW_AES = (info[2U] & (static_cast<int>(1) << 25)) != 0;
 
         const bool osUsesXSAVE_XRSTORE{(info[2U] & (static_cast<int>(1) << 27)) != 0};
         const bool cpuAVXSuport{(info[2U] & (static_cast<int>(1) << 28)) != 0};
@@ -102,25 +93,14 @@ static int GetCPUInfo()
         {
             const unsigned __int64 xcrFeatureMask{_xgetbv(_XCR_XFEATURE_ENABLED_MASK)};
             HW_AVX = (xcrFeatureMask & 0x6U) == 0x6U;
-            HW_FMA3 = (info[2U] & (static_cast<int>(1) << 12)) != 0;
         }
     }
-    if (nIds >= 0x00000007U)
+    if (nIds >= 7)
     {
         cpuid(info, 0x00000007U);
         if (HW_AVX)
         {
             HW_AVX2 = (info[1U] & (static_cast<int>(1) << 5)) != 0;
-        }
-    }
-    if (nExIds >= 0x80000001U)
-    {
-        cpuid(info, 0x80000001U);
-        HW_SSE4a = (info[2U] & (static_cast<int>(1) << 6)) != 0;
-        if (HW_AVX)
-        {
-            HW_FMA4 = (info[2U] & (static_cast<int>(1) << 16)) != 0;
-            HW_XOP = (info[2U] & (static_cast<int>(1) << 11)) != 0;
         }
     }
 
@@ -170,7 +150,7 @@ static const bool bAVX2{!!(nCPUFeatures & CPUInfo::CPU_AVX2)};
 
 static DWORD GetProcessorNumber()
 {
-    SYSTEM_INFO SystemInfo{0};
+    SYSTEM_INFO SystemInfo{};
     ::GetSystemInfo(&SystemInfo);
 
     return SystemInfo.dwNumberOfProcessors;
@@ -179,36 +159,36 @@ static const DWORD dwNumberOfProcessors{GetProcessorNumber()};
 
 namespace CPUInfo
 {
-const int GetType()
+int GetType()
 {
     return nCPUType;
 }
-const int GetFeatures()
+int GetFeatures()
 {
     return nCPUFeatures;
 }
-const DWORD GetProcessorNumber()
+DWORD GetProcessorNumber()
 {
     return dwNumberOfProcessors;
 }
 
-const bool HaveSSSE3()
+bool HaveSSSE3()
 {
     return bSSSE3;
 }
-const bool HaveSSE41()
+bool HaveSSE41()
 {
     return bSSE41;
 }
-const bool HaveSSE42()
+bool HaveSSE42()
 {
     return bSSE42;
 }
-const bool HaveAVX()
+bool HaveAVX()
 {
     return bAVX;
 }
-const bool HaveAVX2()
+bool HaveAVX2()
 {
     return bAVX2;
 }
