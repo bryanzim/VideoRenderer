@@ -19,38 +19,42 @@
  *  Taken from the QuickSync decoder by Eric Gur
  */
 
+#ifdef _WIN32
 #include <emmintrin.h>
 #include <smmintrin.h>
-
-// gpu_memcpy is a memcpy style function that copied data very fast from a
-// GPU tiled memory (write back)
-// Performance tip: page offset (12 lsb) of both addresses should be different
-//  optimally use a 2K offset between them.
-inline void *gpu_memcpy(void *d, const void *s, size_t size)
-{
-    static const size_t regsInLoop = sizeof(size_t) * 2; // 8 or 16
-
-    if (d == nullptr || s == nullptr)
-        return nullptr;
-
-    // If memory is not aligned, use memcpy
-    bool isAligned = (((size_t)(s) | (size_t)(d)) & 0xF) == 0;
-    if (!isAligned)
-    {
-        return memcpy(d, s, size);
-    }
-
-    __m128i xmm0, xmm1, xmm2, xmm3, xmm4, xmm5, xmm6, xmm7;
-#ifdef _M_X64
-    __m128i xmm8, xmm9, xmm10, xmm11, xmm12, xmm13, xmm14, xmm15;
 #endif
 
-    size_t remainder = size & (regsInLoop * sizeof(xmm0) - 1); // Copy 128 or 256 bytes every loop
-    size_t end = 0;
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 
-    __m128i *pTrg = (__m128i *)d;
-    __m128i *pTrgEnd = pTrg + ((size - remainder) >> 4);
-    __m128i *pSrc = (__m128i *)s;
+inline void *gpu_memcpy(void *d, const void *s, const std::size_t size)
+{
+    static const std::size_t regsInLoop{sizeof(std::size_t) * 2U}; // 8 or 16
+
+    if ((d == nullptr) || (s == nullptr))
+    {
+        return nullptr;
+    }
+
+    // If memory is not aligned, use memcpy
+    const bool isAligned{((reinterpret_cast<std::uintptr_t>(s) | reinterpret_cast<std::uintptr_t>(d)) & 0xFU) == 0U};
+    if (!isAligned)
+    {
+        return std::memcpy(d, s, size);
+    }
+
+    __m128i xmm0{}, xmm1{}, xmm2{}, xmm3{}, xmm4{}, xmm5{}, xmm6{}, xmm7{};
+#ifdef _M_X64
+    __m128i xmm8{}, xmm9{}, xmm10{}, xmm11{}, xmm12{}, xmm13{}, xmm14{}, xmm15{};
+#endif
+
+    std::size_t remainder{size & (regsInLoop * sizeof(xmm0) - 1U)}; // Copy 128 or 256 bytes every loop
+    std::size_t end{0U};
+
+    __m128i *pTrg{reinterpret_cast<__m128i *>(d)};
+    __m128i *pTrgEnd{pTrg + ((size - remainder) >> 4U)};
+    const __m128i *pSrc{reinterpret_cast<const __m128i *>(s)};
 
     // Make sure source is synced - doesn't hurt if not needed.
     _mm_sfence();
@@ -104,12 +108,12 @@ inline void *gpu_memcpy(void *d, const void *s, size_t size)
     }
 
     // Copy in 16 byte steps
-    if (remainder >= 16)
+    if (remainder >= 16U)
     {
-        size = remainder;
-        remainder = size & 15;
-        end = size >> 4;
-        for (size_t i = 0; i < end; ++i)
+        const std::size_t copySize{remainder};
+        remainder = copySize & 15U;
+        end = copySize >> 4U;
+        for (std::size_t i{0U}; i < end; ++i)
         {
             pTrg[i] = _mm_stream_load_si128(pSrc + i);
         }
@@ -118,12 +122,12 @@ inline void *gpu_memcpy(void *d, const void *s, size_t size)
     // Copy last bytes - shouldn't happen as strides are modulu 16
     if (remainder)
     {
-        __m128i temp = _mm_stream_load_si128(pSrc + end);
+        __m128i temp{_mm_stream_load_si128(pSrc + end)};
 
-        char *ps = (char *)(&temp);
-        char *pt = (char *)(pTrg + end);
+        char *ps{reinterpret_cast<char *>((&temp))};
+        char *pt{reinterpret_cast<char *>((pTrg + end))};
 
-        for (size_t i = 0; i < remainder; ++i)
+        for (std::size_t i{0U}; i < remainder; ++i)
         {
             pt[i] = ps[i];
         }

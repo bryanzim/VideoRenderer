@@ -21,58 +21,64 @@
 #pragma once
 
 #include "ISubPic.h"
-#include <SubRenderIntf.h>
+#include "SubRenderIntf.h"
 
-
-interface __declspec(uuid("63679E0A-93AB-4656-AF40-589E4E985991"))
-IXyCompatProvider :
-public IUnknown {
-	STDMETHOD(RequestFrame)(REFERENCE_TIME start, REFERENCE_TIME stop, DWORD timeout) PURE;
-	STDMETHOD(DeliverFrame)(REFERENCE_TIME start, REFERENCE_TIME stop, LPVOID context, ISubRenderFrame * subtitleFrame) PURE;
-	STDMETHOD(GetID)(ULONGLONG * id) PURE;
+interface __declspec(uuid("63679E0A-93AB-4656-AF40-589E4E985991")) IXyCompatProvider : public IUnknown
+{
+    STDMETHOD(RequestFrame)(REFERENCE_TIME start, REFERENCE_TIME stop, DWORD timeout) PURE;
+    STDMETHOD(DeliverFrame)(REFERENCE_TIME start, REFERENCE_TIME stop, LPVOID context, ISubRenderFrame * subtitleFrame)
+        PURE;
+    STDMETHOD(GetID)(ULONGLONG * id) PURE;
 };
 
 class CXySubPicProvider
-	: public CUnknown
-	, public ISubPicProvider
-	, public IXyCompatProvider
+    : public CUnknown
+    , public ISubPicProvider
+    , public IXyCompatProvider
 {
-	CComPtr<ISubRenderProvider> m_pSubRenderProvider;
-	CComPtr<ISubRenderFrame> m_pSubFrame;
-	CCritSec m_csSubRenderProvider;
+    CComPtr<ISubRenderProvider> m_pSubRenderProvider{};
+    CComPtr<ISubRenderFrame> m_pSubFrame{};
+    CCritSec m_csSubRenderProvider{};
 
-	REFERENCE_TIME  m_rtStart;
-	REFERENCE_TIME  m_rtStop;
+    REFERENCE_TIME m_rtStart{};
+    REFERENCE_TIME m_rtStop{};
 
-	HANDLE m_hEvtDelivered;
-public:
-	CXySubPicProvider(ISubRenderProvider* provider);
-	virtual ~CXySubPicProvider();
+    HANDLE m_hEvtDelivered{};
 
-	DECLARE_IUNKNOWN;
-	STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void** ppv);
+  public:
+    explicit CXySubPicProvider(ISubRenderProvider *provider);
+    virtual ~CXySubPicProvider();
 
-	// IXyCompatProvider
+    DECLARE_IUNKNOWN;
+    STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void **ppv);
 
-	STDMETHODIMP DeliverFrame(REFERENCE_TIME start, REFERENCE_TIME stop, LPVOID context, ISubRenderFrame* subtitleFrame);
-	STDMETHODIMP RequestFrame(REFERENCE_TIME start, REFERENCE_TIME stop, DWORD timeout);
-	STDMETHODIMP GetID(ULONGLONG* id);
+    // IXyCompatProvider
 
-	// ISubPicProvider
+    STDMETHODIMP DeliverFrame(REFERENCE_TIME start, REFERENCE_TIME stop, LPVOID context,
+                              ISubRenderFrame *subtitleFrame);
+    STDMETHODIMP RequestFrame(REFERENCE_TIME start, REFERENCE_TIME stop, DWORD timeout);
+    STDMETHODIMP GetID(ULONGLONG *id);
 
-	STDMETHODIMP Lock();
-	STDMETHODIMP Unlock();
+    // ISubPicProvider
 
-	STDMETHODIMP_(POSITION) GetStartPosition(REFERENCE_TIME rt, double fps, bool CleanOld = false) { return NULL; }
-	STDMETHODIMP_(POSITION) GetNext(POSITION pos) { return NULL; }
+    STDMETHODIMP Lock();
+    STDMETHODIMP Unlock();
 
-	STDMETHODIMP_(REFERENCE_TIME) GetStart(POSITION pos, double fps) { return 0; }
-	STDMETHODIMP_(REFERENCE_TIME) GetStop(POSITION pos, double fps) { return 0; }
+    STDMETHODIMP_(POSITION)
+    GetStartPosition([[maybe_unused]] REFERENCE_TIME rt, [[maybe_unused]] double fps,
+                     [[maybe_unused]] bool CleanOld = false)
+    {
+        return nullptr;
+    }
+    STDMETHODIMP_(POSITION) GetNext([[maybe_unused]] POSITION pos) { return nullptr; }
 
-	STDMETHODIMP_(bool) IsAnimated(POSITION pos) { return true; }
+    STDMETHODIMP_(REFERENCE_TIME) GetStart([[maybe_unused]] POSITION pos, [[maybe_unused]] double fps) { return 0; }
+    STDMETHODIMP_(REFERENCE_TIME) GetStop([[maybe_unused]] POSITION pos, [[maybe_unused]] double fps) { return 0; }
 
-	STDMETHODIMP Render(SubPicDesc& spd, REFERENCE_TIME rt, double fps, RECT& bbox);
-	STDMETHODIMP GetTextureSize(POSITION pos, SIZE& MaxTextureSize, SIZE& VirtualSize, POINT& VirtualTopLeft);
+    STDMETHODIMP_(bool) IsAnimated([[maybe_unused]] POSITION pos) { return true; }
 
-	STDMETHODIMP_(SUBTITLE_TYPE) GetType() { return ST_XYSUBPIC; };
+    STDMETHODIMP Render(SubPicDesc &spd, REFERENCE_TIME rt, double fps, RECT &bbox);
+    STDMETHODIMP GetTextureSize(POSITION pos, SIZE &MaxTextureSize, SIZE &VirtualSize, POINT &VirtualTopLeft);
+
+    STDMETHODIMP_(SUBTITLE_TYPE) GetType() { return ST_XYSUBPIC; };
 };

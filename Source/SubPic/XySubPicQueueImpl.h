@@ -26,15 +26,16 @@
 
 class CXySubPicQueueNoThread : public CSubPicQueueNoThread
 {
-	ULONGLONG m_llSubId;
+    ULONGLONG m_llSubId{};
 
-public:
-	CXySubPicQueueNoThread(ISubPicAllocator* pAllocator, HRESULT* phr);
-	virtual ~CXySubPicQueueNoThread();
+  public:
+    CXySubPicQueueNoThread(ISubPicAllocator *pAllocator, HRESULT *phr);
+    virtual ~CXySubPicQueueNoThread() = default;
 
-	// ISubPicQueue
+    // ISubPicQueue
 
-	STDMETHODIMP Invalidate(REFERENCE_TIME rtInvalidate = -1);
-	STDMETHODIMP_(bool) LookupSubPic(REFERENCE_TIME rtNow, CComPtr<ISubPic>& pSubPic);
-	STDMETHODIMP_(bool) LookupSubPic(REFERENCE_TIME rtNow, bool, CComPtr<ISubPic>& pSubPic);
+    STDMETHODIMP Invalidate(REFERENCE_TIME rtInvalidate = -1);
+    STDMETHODIMP_(bool) LookupSubPic(REFERENCE_TIME rtNow, CComPtr<ISubPic> &pSubPic);
+    STDMETHODIMP_(bool)
+    LookupSubPic(REFERENCE_TIME rtNow, [[maybe_unused]] bool bAdviseBlocking, CComPtr<ISubPic> &pSubPic);
 };

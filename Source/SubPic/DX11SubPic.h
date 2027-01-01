@@ -20,79 +20,85 @@
 #pragma once
 
 #include "SubPicImpl.h"
-#include <deque>
+
+#ifdef _WIN32
 #include <d3d11_1.h>
+#endif
 
-// CDX11SubPic
-
+#include <cstdint>
+#include <deque>
+#include <memory>
 
 class CDX11SubPicAllocator;
 
-struct MemPic_t {
-	std::unique_ptr<uint32_t[]> data;
-	UINT w = 0;
-	UINT h = 0;
+struct MemPic_t
+{
+    std::unique_ptr<std::uint32_t[]> data{};
+    UINT w{0U};
+    UINT h{0U};
 };
 
 class CDX11SubPic : public CSubPicImpl
 {
-	MemPic_t m_MemPic;
+    MemPic_t m_MemPic{};
 
-protected:
-	STDMETHODIMP_(void*) GetObject() override; // returns MemPic_t*
+  protected:
+    STDMETHODIMP_(void *) GetObject() override; // returns MemPic_t*
 
-public:
-	CDX11SubPicAllocator *m_pAllocator;
+  public:
+    CDX11SubPicAllocator *m_pAllocator{};
 
-	CDX11SubPic(MemPic_t&& pMemPic, CDX11SubPicAllocator *pAllocator);
-	~CDX11SubPic();
+    CDX11SubPic(MemPic_t &&pMemPic, CDX11SubPicAllocator *pAllocator);
+    ~CDX11SubPic();
 
-	// ISubPic
-	STDMETHODIMP GetDesc(SubPicDesc& spd) override;
-	STDMETHODIMP CopyTo(ISubPic* pSubPic) override;
-	STDMETHODIMP ClearDirtyRect() override;
-	STDMETHODIMP Lock(SubPicDesc& spd) override;
-	STDMETHODIMP Unlock(RECT* pDirtyRect) override;
-	STDMETHODIMP AlphaBlt(RECT* pSrc, RECT* pDst, SubPicDesc* pTarget) override;
-	STDMETHODIMP_(bool) IsNeedAlloc() override;
+    // ISubPic
+    STDMETHODIMP GetDesc(SubPicDesc &spd) override;
+    STDMETHODIMP CopyTo(ISubPic *pSubPic) override;
+    STDMETHODIMP ClearDirtyRect() override;
+    STDMETHODIMP Lock(SubPicDesc &spd) override;
+    STDMETHODIMP Unlock(RECT *pDirtyRect) override;
+    STDMETHODIMP AlphaBlt(RECT *pSrc, RECT *pDst, SubPicDesc *pTarget) override;
+    STDMETHODIMP_(bool) IsNeedAlloc() override;
 };
 
 // CDX11SubPicAllocator
 
-class CDX11SubPicAllocator : public CSubPicAllocatorImpl, public CCritSec
+class CDX11SubPicAllocator
+    : public CSubPicAllocatorImpl
+    , public CCritSec
 {
-	CComPtr<ID3D11Device> m_pDevice;
-	CSize m_maxsize;
+    CComPtr<ID3D11Device> m_pDevice{};
+    CSize m_maxsize{};
 
-	CComPtr<ID3D11Texture2D> m_pOutputTexture;
-	CComPtr<ID3D11ShaderResourceView> m_pOutputShaderResource;
-	CComPtr<ID3D11BlendState> m_pAlphaBlendState;
-	CComPtr<ID3D11Buffer> m_pVertexBuffer;
-	CComPtr<ID3D11SamplerState> m_pSamplerPoint;
-	CComPtr<ID3D11SamplerState> m_pSamplerLinear;
+    CComPtr<ID3D11Texture2D> m_pOutputTexture{};
+    CComPtr<ID3D11ShaderResourceView> m_pOutputShaderResource{};
+    CComPtr<ID3D11BlendState> m_pAlphaBlendState{};
+    CComPtr<ID3D11Buffer> m_pVertexBuffer{};
+    CComPtr<ID3D11SamplerState> m_pSamplerPoint{};
+    CComPtr<ID3D11SamplerState> m_pSamplerLinear{};
 
-	bool Alloc(bool fStatic, ISubPic** ppSubPic) override;
+    bool Alloc(bool fStatic, ISubPic **ppSubPic) override;
 
-	HRESULT CreateOutputTex();
-	void CreateBlendState();
-	void CreateOtherStates();
-	void ReleaseAllStates();
+    HRESULT CreateOutputTex();
+    void CreateBlendState();
+    void CreateOtherStates();
+    void ReleaseAllStates();
 
-public:
-	inline static CCritSec ms_SurfaceQueueLock;
-	std::deque<MemPic_t> m_FreeSurfaces;
-	std::deque<CDX11SubPic*> m_AllocatedSurfaces;
+  public:
+    inline static CCritSec ms_SurfaceQueueLock;
+    std::deque<MemPic_t> m_FreeSurfaces{};
+    std::deque<CDX11SubPic *> m_AllocatedSurfaces{};
 
-	HRESULT Render(const MemPic_t& memPic, const CRect& dirtyRect, const CRect& srcRect, const CRect& dstRect);
+    HRESULT Render(const MemPic_t &memPic, const CRect &dirtyRect, const CRect &srcRect, const CRect &dstRect);
 
-	void GetStats(int& _nFree, int& _nAlloc);
+    void GetStats(int &_nFree, int &_nAlloc) const;
 
-	CDX11SubPicAllocator(ID3D11Device* pDevice, SIZE maxsize);
-	~CDX11SubPicAllocator();
-	void ClearCache();
+    CDX11SubPicAllocator(ID3D11Device *pDevice, SIZE maxsize);
+    ~CDX11SubPicAllocator();
+    void ClearCache();
 
-	// ISubPicAllocator
-	STDMETHODIMP ChangeDevice(IUnknown* pDev) override;
-	STDMETHODIMP SetMaxTextureSize(SIZE MaxTextureSize) override;
-	STDMETHODIMP_(void) SetInverseAlpha(bool bInverted) override;
+    // ISubPicAllocator
+    STDMETHODIMP ChangeDevice(IUnknown *pDev) override;
+    STDMETHODIMP SetMaxTextureSize(SIZE MaxTextureSize) override;
+    STDMETHODIMP_(void) SetInverseAlpha(bool bInverted) override;
 };

@@ -20,7 +20,9 @@
 
 #pragma once
 // support Visual Styles 6.0
-#pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+#pragma comment( \
+    linker,      \
+    "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
 #define VC_EXTRALEAN        // Exclude rarely-used stuff from Windows headers
@@ -29,21 +31,22 @@
 #define D3D_DEBUG_INFO
 #endif
 
-#include <atlbase.h>
-#include <atlwin.h>
-#include <atltypes.h>
+#include <streams.h>
 
+#ifdef _WIN32
+#include <DirectXMath.h>
+#include <VersionHelpers.h>
+#include <atlbase.h>
+#include <atltypes.h>
+#include <atlwin.h>
+#include <d3d9.h>
 #include <dmodshow.h>
 #include <dvdmedia.h>
-#include <VersionHelpers.h>
-#include <DirectXMath.h>
-#include <d3d9.h>
+#endif
 
 #include <algorithm>
-#include <numeric>
-#include <vector>
 #include <deque>
-#include <string>
 #include <format>
-
-#include "../external/BaseClasses/streams.h"
+#include <numeric>
+#include <string>
+#include <vector>

@@ -23,131 +23,130 @@
 
 #include "ISubPic.h"
 
-class CSubPicImpl : public CUnknown, public ISubPic
+class CSubPicImpl
+    : public CUnknown
+    , public ISubPic
 {
-protected:
-	REFERENCE_TIME	m_rtStart = 0;
-	REFERENCE_TIME	m_rtStop  = 0;
-	REFERENCE_TIME	m_rtSegmentStart = 0;
-	REFERENCE_TIME	m_rtSegmentStop  = 0;
-	CRect			m_rcDirty;
-	CSize			m_maxsize;
-	CSize			m_size;
-	CRect			m_vidrect;
-	CSize			m_virtualTextureSize;
-	CPoint			m_virtualTextureTopLeft;
-	SUBTITLE_TYPE	m_eSubtitleType = SUBTITLE_TYPE::ST_TEXT;
-	bool			m_bInvAlpha = false;
+  protected:
+    REFERENCE_TIME m_rtStart{0};
+    REFERENCE_TIME m_rtStop{0};
+    REFERENCE_TIME m_rtSegmentStart{0};
+    REFERENCE_TIME m_rtSegmentStop{0};
+    CRect m_rcDirty{};
+    CSize m_maxsize{};
+    CSize m_size{};
+    CRect m_vidrect{};
+    CSize m_virtualTextureSize{};
+    CPoint m_virtualTextureTopLeft{};
+    SUBTITLE_TYPE m_eSubtitleType{SUBTITLE_TYPE::ST_TEXT};
+    bool m_bInvAlpha{false};
 
-	/*
+    /*
 
-	                          Texture
-	        +-------+---------------------------------+
-	        |       .                                 |   .
-	        |       .             m_maxsize           |       .
-	 TextureTopLeft .<=============================== |======>    .           Video
-	        | . . . +-------------------------------- | -----+       +-----------------------------------+
-	        |       |                         .       |      |       |  m_vidrect                        |
-	        |       |                         .       |      |       |                                   |
-	        |       |                         .       |      |       |                                   |
-	        |       |        +-----------+    .       |      |       |                                   |
-	        |       |        | m_rcDirty |    .       |      |       |                                   |
-	        |       |        |           |    .       |      |       |                                   |
-	        |       |        +-----------+    .       |      |       |                                   |
-	        |       +-------------------------------- | -----+       |                                   |
-	        |                    m_size               |              |                                   |
-	        |       <=========================>       |              |                                   |
-	        |                                         |              |                                   |
-	        |                                         |              +-----------------------------------+
-	        |                                         |          .
-	        |                                         |      .
-	        |                                         |   .
-	        +-----------------------------------------+
-	                   m_VirtualTextureSize
-	        <=========================================>
+                              Texture
+            +-------+---------------------------------+
+            |       .                                 |   .
+            |       .             m_maxsize           |       .
+     TextureTopLeft .<=============================== |======>    .           Video
+            | . . . +-------------------------------- | -----+       +-----------------------------------+
+            |       |                         .       |      |       |  m_vidrect                        |
+            |       |                         .       |      |       |                                   |
+            |       |                         .       |      |       |                                   |
+            |       |        +-----------+    .       |      |       |                                   |
+            |       |        | m_rcDirty |    .       |      |       |                                   |
+            |       |        |           |    .       |      |       |                                   |
+            |       |        +-----------+    .       |      |       |                                   |
+            |       +-------------------------------- | -----+       |                                   |
+            |                    m_size               |              |                                   |
+            |       <=========================>       |              |                                   |
+            |                                         |              |                                   |
+            |                                         |              +-----------------------------------+
+            |                                         |          .
+            |                                         |      .
+            |                                         |   .
+            +-----------------------------------------+
+                       m_VirtualTextureSize
+            <=========================================>
 
-	*/
+    */
 
+  public:
+    explicit CSubPicImpl();
 
-public:
-	CSubPicImpl();
+    DECLARE_IUNKNOWN;
+    STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void **ppv);
 
-	DECLARE_IUNKNOWN;
-	STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void** ppv);
+    // ISubPic
 
-	// ISubPic
+    STDMETHODIMP_(REFERENCE_TIME) GetStart();
+    STDMETHODIMP_(REFERENCE_TIME) GetStop();
+    STDMETHODIMP_(void) SetStart(REFERENCE_TIME rtStart);
+    STDMETHODIMP_(void) SetStop(REFERENCE_TIME rtStop);
 
-	STDMETHODIMP_(REFERENCE_TIME) GetStart();
-	STDMETHODIMP_(REFERENCE_TIME) GetStop();
-	STDMETHODIMP_(void) SetStart(REFERENCE_TIME rtStart);
-	STDMETHODIMP_(void) SetStop(REFERENCE_TIME rtStop);
+    STDMETHODIMP GetDesc(SubPicDesc &spd) PURE;
+    STDMETHODIMP CopyTo(ISubPic *pSubPic);
 
-	STDMETHODIMP GetDesc(SubPicDesc& spd) PURE;
-	STDMETHODIMP CopyTo(ISubPic* pSubPic);
+    STDMETHODIMP ClearDirtyRect() PURE;
+    STDMETHODIMP GetDirtyRect(RECT *pDirtyRect);
+    STDMETHODIMP SetDirtyRect(RECT *pDirtyRect);
 
-	STDMETHODIMP ClearDirtyRect() PURE;
-	STDMETHODIMP GetDirtyRect(RECT* pDirtyRect);
-	STDMETHODIMP SetDirtyRect(RECT* pDirtyRect);
+    STDMETHODIMP GetMaxSize(SIZE *pMaxSize);
+    STDMETHODIMP SetSize(SIZE size, RECT vidrect);
+    STDMETHODIMP GetSize(SIZE *pSize);
 
-	STDMETHODIMP GetMaxSize(SIZE* pMaxSize);
-	STDMETHODIMP SetSize(SIZE size, RECT vidrect);
-	STDMETHODIMP GetSize(SIZE* pSize);
+    STDMETHODIMP Lock(SubPicDesc &spd) PURE;
+    STDMETHODIMP Unlock(RECT *pDirtyRect) PURE;
 
-	STDMETHODIMP Lock(SubPicDesc& spd) PURE;
-	STDMETHODIMP Unlock(RECT* pDirtyRect) PURE;
+    STDMETHODIMP AlphaBlt(RECT *pSrc, RECT *pDst, SubPicDesc *pTarget = nullptr) PURE;
 
-	STDMETHODIMP AlphaBlt(RECT* pSrc, RECT* pDst, SubPicDesc* pTarget = nullptr) PURE;
+    STDMETHODIMP SetVirtualTextureSize(const SIZE pSize, const POINT pTopLeft);
+    STDMETHODIMP GetSourceAndDest(RECT rcWindow, RECT rcVideo, RECT *pRcSource, RECT *pRcDest, BOOL bPositionRelative,
+                                  CPoint ShiftPos, int xOffsetInPixels, const BOOL bUseSpecialCase) const;
 
-	STDMETHODIMP SetVirtualTextureSize(const SIZE pSize, const POINT pTopLeft);
-	STDMETHODIMP GetSourceAndDest(
-		RECT rcWindow, RECT rcVideo,
-		RECT* pRcSource, RECT* pRcDest,
-		BOOL bPositionRelative, CPoint ShiftPos,
-		int xOffsetInPixels, const BOOL bUseSpecialCase) const;
+    STDMETHODIMP_(REFERENCE_TIME) GetSegmentStart();
+    STDMETHODIMP_(REFERENCE_TIME) GetSegmentStop();
+    STDMETHODIMP_(void) SetSegmentStart(REFERENCE_TIME rtStart);
+    STDMETHODIMP_(void) SetSegmentStop(REFERENCE_TIME rtStop);
 
-	STDMETHODIMP_(REFERENCE_TIME) GetSegmentStart();
-	STDMETHODIMP_(REFERENCE_TIME) GetSegmentStop();
-	STDMETHODIMP_(void) SetSegmentStart(REFERENCE_TIME rtStart);
-	STDMETHODIMP_(void) SetSegmentStop(REFERENCE_TIME rtStop);
+    STDMETHODIMP SetType(SUBTITLE_TYPE subtitleType);
+    STDMETHODIMP GetType(SUBTITLE_TYPE *pSubtitleType);
 
-	STDMETHODIMP SetType(SUBTITLE_TYPE subtitleType);
-	STDMETHODIMP GetType(SUBTITLE_TYPE* pSubtitleType);
+    STDMETHODIMP_(void) SetInverseAlpha(bool bInverted);
 
-	STDMETHODIMP_(void) SetInverseAlpha(bool bInverted);
-
-	STDMETHODIMP_(bool) IsNeedAlloc() { return false; }
+    STDMETHODIMP_(bool) IsNeedAlloc() { return false; }
 };
 
-
-class CSubPicAllocatorImpl : public CUnknown, public ISubPicAllocator
+class CSubPicAllocatorImpl
+    : public CUnknown
+    , public ISubPicAllocator
 {
-private:
-	CCritSec m_staticLock;
-	CComPtr<ISubPic> m_pStatic;
+  private:
+    CCritSec m_staticLock{};
+    CComPtr<ISubPic> m_pStatic{};
 
-	CSize m_cursize;
-	CRect m_curvidrect;
-	bool  m_fDynamicWriteOnly;
-	virtual bool Alloc(bool fStatic, ISubPic** ppSubPic) PURE;
+    CSize m_cursize{};
+    CRect m_curvidrect{};
+    bool m_fDynamicWriteOnly{};
+    virtual bool Alloc(bool fStatic, ISubPic **ppSubPic) PURE;
 
-protected:
-	bool  m_bInvAlpha = false;
+  protected:
+    bool m_bInvAlpha{false};
 
-public:
-	CSubPicAllocatorImpl(SIZE cursize, bool fDynamicWriteOnly);
+  public:
+    CSubPicAllocatorImpl(SIZE cursize, bool fDynamicWriteOnly);
 
-	DECLARE_IUNKNOWN;
-	STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void** ppv);
+    DECLARE_IUNKNOWN;
+    STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void **ppv);
 
-	// ISubPicAllocator
+    // ISubPicAllocator
 
-	STDMETHODIMP SetCurSize(SIZE cursize);
-	STDMETHODIMP SetCurVidRect(RECT curvidrect);
-	STDMETHODIMP GetStatic(ISubPic** ppSubPic);
-	STDMETHODIMP AllocDynamic(ISubPic** ppSubPic);
-	STDMETHODIMP_(bool) IsDynamicWriteOnly();
-	STDMETHODIMP ChangeDevice(IUnknown* pDev);
-	STDMETHODIMP SetMaxTextureSize(SIZE MaxTextureSize) { return E_NOTIMPL; };
-	STDMETHODIMP Reset();
-	STDMETHODIMP_(void) SetInverseAlpha(bool bInverted);
+    STDMETHODIMP SetCurSize(SIZE cursize);
+    STDMETHODIMP SetCurVidRect(RECT curvidrect);
+    STDMETHODIMP GetStatic(ISubPic **ppSubPic);
+    STDMETHODIMP AllocDynamic(ISubPic **ppSubPic);
+    STDMETHODIMP_(bool) IsDynamicWriteOnly();
+    STDMETHODIMP ChangeDevice(IUnknown *pDev);
+    STDMETHODIMP SetMaxTextureSize([[maybe_unused]] SIZE MaxTextureSize) { return E_NOTIMPL; };
+    STDMETHODIMP Reset();
+    STDMETHODIMP_(void) SetInverseAlpha(bool bInverted);
 };

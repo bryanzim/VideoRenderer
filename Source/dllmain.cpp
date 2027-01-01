@@ -19,113 +19,118 @@
  */
 
 #include "stdafx.h"
+
+#ifdef _WIN32
 #include <InitGuid.h>
-#include "VideoRenderer.h"
+#endif
+
 #include "PropPage.h"
+#include "VideoRenderer.h"
 
-#include "../external/minhook/include/MinHook.h"
+#include <MinHook.h>
 
-template <class T>
-static CUnknown* WINAPI CreateInstance(LPUNKNOWN lpunk, HRESULT* phr)
+template <class T> static CUnknown *WINAPI CreateInstance(LPUNKNOWN lpunk, HRESULT *phr)
 {
-	*phr = S_OK;
-	CUnknown* punk = new(std::nothrow) T(lpunk, phr);
-	if (punk == nullptr) {
-		*phr = E_OUTOFMEMORY;
-	}
-	return punk;
+    *phr = S_OK;
+    CUnknown *const punk{new (std::nothrow) T(lpunk, phr)};
+    if (punk == nullptr)
+    {
+        *phr = E_OUTOFMEMORY;
+    }
+    return punk;
 }
 
-const AMOVIESETUP_PIN sudpPins[] = {
-	{(LPWSTR)L"Input", FALSE, FALSE, FALSE, FALSE, &CLSID_NULL, nullptr, (UINT)std::size(sudPinTypesIn), sudPinTypesIn},
-};
+const std::array<AMOVIESETUP_PIN, 1U> sudpPins{{
+    {const_cast<LPWSTR>(L"Input"), FALSE, FALSE, FALSE, FALSE, &CLSID_NULL, nullptr,
+     static_cast<UINT>(sudPinTypesIn.size()), sudPinTypesIn.data()},
+}};
 
-const AMOVIESETUP_FILTER sudFilter[] = {
-	{&__uuidof(CMpcVideoRenderer), L"MPC Video Renderer", MERIT_DO_NOT_USE, (UINT)std::size(sudpPins), sudpPins, CLSID_LegacyAmFilterCategory},
-};
+const std::array<AMOVIESETUP_FILTER, 1U> sudFilter{{
+    {&__uuidof(CMpcVideoRenderer), L"MPC Video Renderer", MERIT_DO_NOT_USE, static_cast<UINT>(sudpPins.size()),
+     sudpPins.data(), CLSID_LegacyAmFilterCategory},
+}};
 
 CFactoryTemplate g_Templates[] = {
-	{sudFilter[0].strName, &__uuidof(CMpcVideoRenderer), CreateInstance<CMpcVideoRenderer>, nullptr, &sudFilter[0]},
-	{L"MainProp", &__uuidof(CVRMainPPage), CreateInstance<CVRMainPPage>, nullptr, nullptr},
-	{L"InfoProp", &__uuidof(CVRInfoPPage), CreateInstance<CVRInfoPPage>, nullptr, nullptr}
-};
+    {sudFilter[0U].strName, &__uuidof(CMpcVideoRenderer), CreateInstance<CMpcVideoRenderer>, nullptr, &sudFilter[0U]},
+    {L"MainProp", &__uuidof(CVRMainPPage), CreateInstance<CVRMainPPage>, nullptr, nullptr},
+    {L"InfoProp", &__uuidof(CVRInfoPPage), CreateInstance<CVRInfoPPage>, nullptr, nullptr}};
 
-int g_cTemplates = (int)std::size(g_Templates);
+int g_cTemplates{static_cast<int>(std::size(g_Templates))};
 
 STDAPI DllRegisterServer()
 {
-	return AMovieDllRegisterServer2(TRUE);
+    return AMovieDllRegisterServer2(TRUE);
 }
 
 STDAPI DllUnregisterServer()
 {
-	return AMovieDllRegisterServer2(FALSE);
+    return AMovieDllRegisterServer2(FALSE);
 }
 
 extern "C" BOOL WINAPI DllEntryPoint(HINSTANCE, ULONG, LPVOID);
 
 BOOL WINAPI DllMain(HINSTANCE hDllHandle, DWORD dwReason, LPVOID pReserved)
 {
-	switch (dwReason) {
-		case DLL_PROCESS_ATTACH:
-			MH_Initialize();
-			break;
-		case DLL_PROCESS_DETACH:
-			MH_Uninitialize();
-			break;
-	}
-	return DllEntryPoint(hDllHandle, dwReason, pReserved);
+    switch (dwReason)
+    {
+    case DLL_PROCESS_ATTACH: MH_Initialize(); break;
+    case DLL_PROCESS_DETACH: MH_Uninitialize(); break;
+    }
+    return DllEntryPoint(hDllHandle, dwReason, pReserved);
 }
 
-void CALLBACK OpenConfiguration(HWND hwnd, HINSTANCE hinst, LPSTR lpszCmdLine, int nCmdShow)
+void CALLBACK OpenConfiguration([[maybe_unused]] HWND hwnd, [[maybe_unused]] HINSTANCE hinst,
+                                [[maybe_unused]] LPSTR lpszCmdLine, [[maybe_unused]] int nCmdShow)
 {
-	HRESULT hr = S_OK;
-	CUnknown *pInstance = CreateInstance<CMpcVideoRenderer>(nullptr, &hr);
-	IBaseFilter *pFilter = nullptr;
-	pInstance->NonDelegatingQueryInterface(IID_IBaseFilter, (void **)&pFilter);
-	if (pFilter) {
-		pFilter->AddRef();
+    HRESULT hr{S_OK};
+    CUnknown *pInstance{CreateInstance<CMpcVideoRenderer>(nullptr, &hr)};
+    IBaseFilter *pFilter{nullptr};
+    pInstance->NonDelegatingQueryInterface(IID_IBaseFilter, reinterpret_cast<void **>(&pFilter));
+    if (pFilter)
+    {
+        pFilter->AddRef();
 
-		hr = CoInitialize(nullptr);
+        hr = ::CoInitialize(nullptr);
 
-		// Get PropertyPages interface
-		ISpecifyPropertyPages *pProp = nullptr;
-		hr = pFilter->QueryInterface<ISpecifyPropertyPages>(&pProp);
-		if (SUCCEEDED(hr) && pProp)
-		{
-			// Get the filter's name and IUnknown pointer.
-			FILTER_INFO FilterInfo;
-			hr = pFilter->QueryFilterInfo(&FilterInfo);
-			// We don't need the graph, so don't sit on a ref to it
-			if (FilterInfo.pGraph)
-				FilterInfo.pGraph->Release();
+        // Get PropertyPages interface
+        ISpecifyPropertyPages *pProp{nullptr};
+        hr = pFilter->QueryInterface<ISpecifyPropertyPages>(&pProp);
+        if (SUCCEEDED(hr) && pProp)
+        {
+            // Get the filter's name and IUnknown pointer.
+            FILTER_INFO FilterInfo{};
+            hr = pFilter->QueryFilterInfo(&FilterInfo);
+            // We don't need the graph, so don't sit on a ref to it
+            if (FilterInfo.pGraph)
+            {
+                FilterInfo.pGraph->Release();
+            }
 
-			IUnknown *pFilterUnk = nullptr;
-			pFilter->QueryInterface<IUnknown>(&pFilterUnk);
+            IUnknown *pFilterUnk{nullptr};
+            pFilter->QueryInterface<IUnknown>(&pFilterUnk);
 
-			// Show the page.
-			CAUUID caGUID;
-			pProp->GetPages(&caGUID);
-			pProp->Release();
-			hr = OleCreatePropertyFrame(
-				nullptr,            // Parent window
-				0, 0,               // Reserved
-				FilterInfo.achName, // Caption for the dialog box
-				1,                  // Number of objects (just the filter)
-				&pFilterUnk,        // Array of object pointers.
-				caGUID.cElems,      // Number of property pages
-				caGUID.pElems,      // Array of property page CLSIDs
-				0,                  // Locale identifier
-				0, nullptr          // Reserved
-			);
+            // Show the page.
+            CAUUID caGUID{};
+            pProp->GetPages(&caGUID);
+            pProp->Release();
+            hr = ::OleCreatePropertyFrame(nullptr,            // Parent window
+                                          0, 0,               // Reserved
+                                          FilterInfo.achName, // Caption for the dialog box
+                                          1,                  // Number of objects (just the filter)
+                                          &pFilterUnk,        // Array of object pointers.
+                                          caGUID.cElems,      // Number of property pages
+                                          caGUID.pElems,      // Array of property page CLSIDs
+                                          0,                  // Locale identifier
+                                          0, nullptr          // Reserved
+            );
 
-			// Clean up.
-			pFilterUnk->Release();
-			CoTaskMemFree(caGUID.pElems);
+            // Clean up.
+            pFilterUnk->Release();
+            ::CoTaskMemFree(caGUID.pElems);
 
-			hr = S_OK;
-		}
-		CoUninitialize();
-	}
-	delete pInstance;
+            hr = S_OK;
+        }
+        ::CoUninitialize();
+    }
+    delete pInstance;
 }

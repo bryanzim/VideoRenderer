@@ -1,32 +1,32 @@
 // based on CBaseVideoRenderer from DirectShow base classes
 
 #include "stdafx.h"
+
 #include "renbase2.h"
 
-//  Helper function for clamping time differences
 int inline TimeDiff(const REFERENCE_TIME rt)
 {
-	return std::clamp(rt, -(50 * UNITS), 50 * UNITS);
+    return std::clamp(rt, -(50 * UNITS), 50 * UNITS);
 }
 
-CBaseVideoRenderer2::CBaseVideoRenderer2(
-      REFCLSID RenderClass, // CLSID for this renderer
-      __in_opt LPCTSTR pName,         // Debug ONLY description
-      __inout_opt LPUNKNOWN pUnk,       // Aggregated owner object
-      __inout HRESULT *phr) :       // General OLE return code
+CBaseVideoRenderer2::CBaseVideoRenderer2(REFCLSID RenderClass,       // CLSID for this renderer
+                                         __in_opt LPCTSTR pName,     // Debug ONLY description
+                                         __inout_opt LPUNKNOWN pUnk, // Aggregated owner object
+                                         __inout HRESULT *phr)
+    : // General OLE return code
 
-    CBaseRenderer(RenderClass,pName,pUnk,phr),
-    //m_cFramesDropped(0),
-    m_cFramesDrawn(0),
-    m_bSupplierHandlingQuality(FALSE)
+    CBaseRenderer(RenderClass, pName, pUnk, phr)
+    ,
+    // m_cFramesDropped(0),
+    m_cFramesDrawn{0}
+    , m_bSupplierHandlingQuality{FALSE}
 {
     ResetStreamingTimes();
 #ifdef _DEBUG
-	DbgSetModuleLevel(LOG_TRACE, DWORD_MAX);
-	DbgSetModuleLevel(LOG_ERROR, DWORD_MAX);
+    DbgSetModuleLevel(LOG_TRACE, DWORD_MAX);
+    DbgSetModuleLevel(LOG_ERROR, DWORD_MAX);
 #endif
 } // Constructor
-
 
 // Destructor is just a placeholder
 
@@ -34,7 +34,6 @@ CBaseVideoRenderer2::~CBaseVideoRenderer2()
 {
     ASSERT(m_dwAdvise == 0);
 }
-
 
 // The timing functions in this class are called by the window object and by
 // the renderer's allocator.
@@ -52,7 +51,6 @@ CBaseVideoRenderer2::~CBaseVideoRenderer2()
 // The window object sets the accuracy of the system clock (normally 1ms) by
 // calling timeBeginPeriod/timeEndPeriod when it changes streaming states
 
-
 // Reset all times controlling streaming.
 // Set them so that
 // 1. Frames will not initially be dropped
@@ -61,25 +59,25 @@ CBaseVideoRenderer2::~CBaseVideoRenderer2()
 
 HRESULT CBaseVideoRenderer2::ResetStreamingTimes()
 {
-    m_trLastDraw = -1000;     // set up as first frame since ages (1 sec) ago
-    m_tStreamingStart = timeGetTime();
+    m_trLastDraw = -1000; // set up as first frame since ages (1 sec) ago
+    m_tStreamingStart = ::timeGetTime();
     m_trRenderAvg = 0;
-    m_trFrameAvg = -1;        // -1000 fps == "unset"
-    m_trDuration = 0;         // 0 - strange value
+    m_trFrameAvg = -1; // -1000 fps == "unset"
+    m_trDuration = 0;  // 0 - strange value
     m_trRenderLast = 0;
     m_trWaitAvg = 0;
     m_tRenderStart = 0;
     m_cFramesDrawn = 0;
-    //m_cFramesDropped = 0;
+    // m_cFramesDropped = 0;
     m_iTotAcc = 0;
     m_iSumSqAcc = 0;
     m_iSumSqFrameTime = 0;
-    m_trFrame = 0;          // hygiene - not really needed
-    m_trLate = 0;           // hygiene - not really needed
+    m_trFrame = 0; // hygiene - not really needed
+    m_trLate = 0;  // hygiene - not really needed
     m_iSumFrameTime = 0;
     m_nNormal = 0;
     m_trEarliness = 0;
-    m_trTarget = -300000;  // 30mSec early
+    m_trTarget = -300000; // 30mSec early
     m_trThrottle = 0;
     m_trRememberStampForPerf = 0;
 
@@ -88,11 +86,11 @@ HRESULT CBaseVideoRenderer2::ResetStreamingTimes()
 
 HRESULT CBaseVideoRenderer2::ResetStreamingTimes2()
 {
-	m_FrameStats.Reset();
-	m_DrawStats.Reset();
-	ResetStreamingTimes();
+    m_FrameStats.Reset();
+    m_DrawStats.Reset();
+    ResetStreamingTimes();
 
-	return NOERROR;
+    return NOERROR;
 }
 
 // Reset all times controlling streaming. Note that we're now streaming. We
@@ -107,15 +105,13 @@ HRESULT CBaseVideoRenderer2::OnStartStreaming()
     return NOERROR;
 } // OnStartStreaming
 
-
 // Called at end of streaming.  Fixes times for property page report
 
 HRESULT CBaseVideoRenderer2::OnStopStreaming()
 {
-    m_tStreamingStart = timeGetTime()-m_tStreamingStart;
+    m_tStreamingStart = ::timeGetTime() - m_tStreamingStart;
     return NOERROR;
 } // OnStopStreaming
-
 
 // Called when we start waiting for a rendering event.
 // Used to update times spent waiting and not waiting.
@@ -123,7 +119,6 @@ HRESULT CBaseVideoRenderer2::OnStopStreaming()
 void CBaseVideoRenderer2::OnWaitStart()
 {
 } // OnWaitStart
-
 
 // Called when we are awoken from the wait in the window OR by our allocator
 // when it is hanging around until the next sample is due for rendering on a
@@ -135,7 +130,6 @@ void CBaseVideoRenderer2::OnWaitStart()
 void CBaseVideoRenderer2::OnWaitEnd()
 {
 } // OnWaitEnd
-
 
 // Put data on one side that describes the lateness of the current frame.
 // We don't yet know whether it will actually be drawn.  In direct draw mode,
@@ -150,7 +144,6 @@ void CBaseVideoRenderer2::PreparePerformanceData(int trLate, int trFrame)
     m_trFrame = trFrame;
 } // PreparePerformanceData
 
-
 // update the statistics:
 // m_iTotAcc, m_iSumSqAcc, m_iSumSqFrameTime, m_iSumFrameTime, m_cFramesDrawn
 // Note that because the properties page reports using these variables,
@@ -162,7 +155,7 @@ void CBaseVideoRenderer2::PreparePerformanceData(int trLate, int trFrame)
 void CBaseVideoRenderer2::RecordFrameLateness(int trLate, int trFrame)
 {
     // Record how timely we are.
-    int tLate = trLate/10000;
+    int tLate{trLate / 10000};
 
     // Best estimate of moment of appearing on the screen is average of
     // start and end draw times.  Here we have only the end time.  This may
@@ -172,51 +165,63 @@ void CBaseVideoRenderer2::RecordFrameLateness(int trLate, int trFrame)
     // This is a kludge - we can get frames that are very late
     // especially (at start-up) and they invalidate the statistics.
     // So ignore things that are more than 1 sec off.
-    if (tLate>1000 || tLate<-1000) {
-        if (m_cFramesDrawn<=1) {
+    if ((tLate > 1000) || (tLate < -1000))
+    {
+        if (m_cFramesDrawn <= 1)
+        {
             tLate = 0;
-        } else if (tLate>0) {
+        }
+        else if (tLate > 0)
+        {
             tLate = 1000;
-        } else {
+        }
+        else
+        {
             tLate = -1000;
         }
     }
     // The very first frame often has a invalid time, so don't
     // count it into the statistics.   (???)
-    if (m_cFramesDrawn>1) {
+    if (m_cFramesDrawn > 1)
+    {
         m_iTotAcc += tLate;
-        m_iSumSqAcc += (tLate*tLate);
+        m_iSumSqAcc += (tLate * tLate);
     }
 
     // calculate inter-frame time.  Doesn't make sense for first frame
     // second frame suffers from invalid first frame stamp.
-    if (m_cFramesDrawn>2) {
-        int tFrame = trFrame/10000;    // convert to mSec else it overflows
+    if (m_cFramesDrawn > 2)
+    {
+        int tFrame{trFrame / 10000}; // convert to mSec else it overflows
 
         // This is a kludge.  It can overflow anyway (a pause can cause
         // a very long inter-frame time) and it overflows at 2**31/10**7
         // or about 215 seconds i.e. 3min 35sec
-        if (tFrame>1000||tFrame<0) tFrame = 1000;
-        m_iSumSqFrameTime += tFrame*tFrame;
-        ASSERT(m_iSumSqFrameTime>=0);
+        if ((tFrame > 1000) || (tFrame < 0))
+        {
+            tFrame = 1000;
+        }
+        m_iSumSqFrameTime += tFrame * tFrame;
+        ASSERT(m_iSumSqFrameTime >= 0);
         m_iSumFrameTime += tFrame;
     }
     ++m_cFramesDrawn;
 
 } // RecordFrameLateness
 
-
-void CBaseVideoRenderer2::ThrottleWait()
+void CBaseVideoRenderer2::ThrottleWait() const
 {
-    if (m_trThrottle>0) {
-        int iThrottle = m_trThrottle/10000;    // convert to mSec
+    if (m_trThrottle > 0)
+    {
+        const int iThrottle{m_trThrottle / 10000}; // convert to mSec
         DbgLog((LOG_TRACE, 0, TEXT("Throttle %d ms"), iThrottle));
-        Sleep(iThrottle);
-    } else {
-        Sleep(0);
+        ::Sleep(iThrottle);
+    }
+    else
+    {
+        ::Sleep(0U);
     }
 } // ThrottleWait
-
 
 // Whenever a frame is rendered it goes though either OnRenderStart
 // or OnDirectRender.  Data that are generated during ShouldDrawSample
@@ -225,12 +230,12 @@ void CBaseVideoRenderer2::ThrottleWait()
 
 // Called in place of OnRenderStart..OnRenderEnd
 // When a DirectDraw image is drawn
-void CBaseVideoRenderer2::OnDirectRender(IMediaSample *pMediaSample)
+void CBaseVideoRenderer2::OnDirectRender([[maybe_unused]] IMediaSample *pMediaSample)
 {
     m_trRenderAvg = 0;
-    m_trRenderLast = 5000000;  // If we mode switch, we do NOT want this
-                               // to inhibit the new average getting going!
-                               // so we set it to half a second
+    m_trRenderLast = 5000000; // If we mode switch, we do NOT want this
+                              // to inhibit the new average getting going!
+                              // so we set it to half a second
     RecordFrameLateness(m_trLate, m_trFrame);
     ThrottleWait();
 } // OnDirectRender
@@ -240,35 +245,35 @@ void CBaseVideoRenderer2::OnDirectRender(IMediaSample *pMediaSample)
 // in a member variable because it isn't used until we complete the drawing
 // The rest is just performance logging.
 
-void CBaseVideoRenderer2::OnRenderStart(IMediaSample *pMediaSample)
+void CBaseVideoRenderer2::OnRenderStart([[maybe_unused]] IMediaSample *pMediaSample)
 {
     RecordFrameLateness(m_trLate, m_trFrame);
-    m_tRenderStart = timeGetTime();
+    m_tRenderStart = ::timeGetTime();
 } // OnRenderStart
-
 
 // Called directly after drawing an image.  We calculate the time spent in the
 // drawing code and if this doesn't appear to have any odd looking spikes in
 // it then we add it to the current average draw time.  Measurement spikes may
 // occur if the drawing thread is interrupted and switched to somewhere else.
 
-void CBaseVideoRenderer2::OnRenderEnd(IMediaSample *pMediaSample)
+void CBaseVideoRenderer2::OnRenderEnd([[maybe_unused]] IMediaSample *pMediaSample)
 {
     // The renderer time can vary erratically if we are interrupted so we do
     // some smoothing to help get more sensible figures out but even that is
     // not enough as figures can go 9,10,9,9,83,9 and we must disregard 83
 
-    int tr = (timeGetTime() - m_tRenderStart)*10000;   // convert mSec->UNITS
-	if (tr < m_trRenderAvg*32 || tr < m_trRenderLast*32) {
-		// But in reality, the rendering time can cyclically increase and decrease by 25 times. For example : 5 125 6 127 5 126.
-        m_trRenderAvg = (tr + (AVGPERIOD-1)*m_trRenderAvg)/AVGPERIOD;
+    const int tr{static_cast<int>((::timeGetTime() - m_tRenderStart) * 10000)}; // convert mSec->UNITS
+    if ((tr < m_trRenderAvg * 32) || (tr < m_trRenderLast * 32))
+    {
+        // But in reality, the rendering time can cyclically increase and decrease by 25 times. For example : 5 125 6
+        // 127 5 126.
+        m_trRenderAvg = (tr + (AVGPERIOD - 1) * m_trRenderAvg) / AVGPERIOD;
     }
     m_trRenderLast = tr;
     ThrottleWait();
 } // OnRenderEnd
 
-
-STDMETHODIMP CBaseVideoRenderer2::SetSink( IQualityControl * piqc)
+STDMETHODIMP CBaseVideoRenderer2::SetSink(IQualityControl *piqc)
 {
 
     m_pQSink = piqc;
@@ -276,8 +281,7 @@ STDMETHODIMP CBaseVideoRenderer2::SetSink( IQualityControl * piqc)
     return NOERROR;
 } // SetSink
 
-
-STDMETHODIMP CBaseVideoRenderer2::Notify( IBaseFilter * pSelf, Quality q)
+STDMETHODIMP CBaseVideoRenderer2::Notify([[maybe_unused]] IBaseFilter *pSelf, Quality q)
 {
     // NOTE:  We are NOT getting any locks here.  We could be called
     // asynchronously and possibly even on a time critical thread of
@@ -314,15 +318,18 @@ STDMETHODIMP CBaseVideoRenderer2::Notify( IBaseFilter * pSelf, Quality q)
     // P60-ish machine).  The easy way to get these coefficients is to use
     // Renbase.xls follow the instructions therein using excel solver.
 
-    if (q.Proportion>=1000) { m_trThrottle = 0; }
-    else {
+    if (q.Proportion >= 1000)
+    {
+        m_trThrottle = 0;
+    }
+    else
+    {
         // The DWORD is to make quite sure I get unsigned arithmetic
         // as the constant is between 2**31 and 2**32
-        m_trThrottle = -330000 + (388880000/(q.Proportion+167));
+        m_trThrottle = -330000 + (388880000 / (q.Proportion + 167));
     }
     return NOERROR;
 } // Notify
-
 
 // Send a message to indicate what our supplier should do about quality.
 // Theory:
@@ -360,11 +367,10 @@ STDMETHODIMP CBaseVideoRenderer2::Notify( IBaseFilter * pSelf, Quality q)
 // the time stamps in the frames.  They get Quality.Late from us.
 //
 
-HRESULT CBaseVideoRenderer2::SendQuality(REFERENCE_TIME trLate,
-                                        REFERENCE_TIME trRealStream)
+HRESULT CBaseVideoRenderer2::SendQuality(REFERENCE_TIME trLate, REFERENCE_TIME trRealStream)
 {
-    Quality q;
-    HRESULT hr;
+    Quality q{};
+    HRESULT hr{};
 
     // If we are the main user of time, then report this as Flood/Dry.
     // If our suppliers are, then report it as Famine/Glut.
@@ -378,49 +384,62 @@ HRESULT CBaseVideoRenderer2::SendQuality(REFERENCE_TIME trLate,
     // NOT want to rely on some average which is only telling is that it used
     // to be OK once.
 
-    q.TimeStamp = (REFERENCE_TIME)trRealStream;
+    q.TimeStamp = static_cast<REFERENCE_TIME>(trRealStream);
 
-    if (m_trFrameAvg<0) {
-        q.Type = Famine;      // guess
+    if (m_trFrameAvg < 0)
+    {
+        q.Type = Famine; // guess
     }
     // Is the greater part of the time taken bltting or something else
-    else if (m_trFrameAvg > 2*m_trRenderAvg) {
-        q.Type = Famine;                        // mainly other
-    } else {
-        q.Type = Flood;                         // mainly bltting
+    else if (m_trFrameAvg > 2 * m_trRenderAvg)
+    {
+        q.Type = Famine; // mainly other
+    }
+    else
+    {
+        q.Type = Flood; // mainly bltting
     }
 
-    q.Proportion = 1000;               // default
+    q.Proportion = 1000; // default
 
-    if (m_trFrameAvg<0) {
+    if (m_trFrameAvg < 0)
+    {
         // leave it alone - we don't know enough
     }
-    else if ( trLate> 0 ) {
+    else if (trLate > 0)
+    {
         // try to catch up over the next second
         // We could be Really, REALLY late, but rendering all the frames
         // anyway, just because it's so cheap.
 
-        q.Proportion = 1000 - (int)((trLate)/(UNITS/1000));
-        if (q.Proportion<500) {
-           q.Proportion = 500;      // don't go daft. (could've been negative!)
-        } else {
+        q.Proportion = 1000 - static_cast<int>(((trLate) / (UNITS / 1000)));
+        if (q.Proportion < 500)
+        {
+            q.Proportion = 500; // don't go daft. (could've been negative!)
         }
-
-    } else if (  m_trWaitAvg>20000
-              && trLate<-20000
-              ){
+        else
+        {
+        }
+    }
+    else if ((m_trWaitAvg > 20000) && (trLate < -20000))
+    {
         // Go cautiously faster - aim at 2mSec wait.
-        if (m_trWaitAvg>=m_trFrameAvg) {
+        if (m_trWaitAvg >= m_trFrameAvg)
+        {
             // This can happen because of some fudges.
             // The waitAvg is how long we originally planned to wait
             // The frameAvg is more honest.
             // It means that we are spending a LOT of time waiting
-            q.Proportion = 2000;    // double.
-        } else {
-            if (m_trFrameAvg+20000 > m_trWaitAvg) {
-                q.Proportion
-                    = 1000 * (m_trFrameAvg / (m_trFrameAvg + 20000 - m_trWaitAvg));
-            } else {
+            q.Proportion = 2000; // double.
+        }
+        else
+        {
+            if (m_trFrameAvg + 20000 > m_trWaitAvg)
+            {
+                q.Proportion = 1000 * (m_trFrameAvg / (m_trFrameAvg + 20000 - m_trWaitAvg));
+            }
+            else
+            {
                 // We're apparently spending more than the whole frame time waiting.
                 // Assume that the averages are slightly out of kilter, but that we
                 // are indeed doing a lot of waiting.  (This leg probably never
@@ -429,8 +448,9 @@ HRESULT CBaseVideoRenderer2::SendQuality(REFERENCE_TIME trLate,
             }
         }
 
-        if (q.Proportion>2000) {
-            q.Proportion = 2000;    // don't go crazy.
+        if (q.Proportion > 2000)
+        {
+            q.Proportion = 2000; // don't go crazy.
         }
     }
 
@@ -447,34 +467,36 @@ HRESULT CBaseVideoRenderer2::SendQuality(REFERENCE_TIME trLate,
     // to be the same.  We don't, we expect the average to be a better shot.
     // In direct draw mode the RenderAvg will be zero.
 
-    q.Late = trLate + m_trRenderAvg/2;
+    q.Late = trLate + m_trRenderAvg / 2;
 
     // A specific sink interface may be set through IPin
 
-    if (m_pQSink==NULL) {
+    if (m_pQSink == nullptr)
+    {
         // Get our input pin's peer.  We send quality management messages
         // to any nominated receiver of these things (set in the IPin
         // interface), or else to our source filter.
 
-        IQualityControl *pQC = NULL;
-        IPin *pOutputPin = m_pInputPin->GetConnected();
-        ASSERT(pOutputPin != NULL);
+        IQualityControl *pQC{nullptr};
+        IPin *pOutputPin{m_pInputPin->GetConnected()};
+        ASSERT(pOutputPin != nullptr);
 
         // And get an AddRef'd quality control interface
 
-        hr = pOutputPin->QueryInterface(IID_IQualityControl,(void**) &pQC);
-        if (SUCCEEDED(hr)) {
+        hr = pOutputPin->QueryInterface(IID_IQualityControl, reinterpret_cast<void **>(&pQC));
+        if (SUCCEEDED(hr))
+        {
             m_pQSink = pQC;
         }
     }
-    if (m_pQSink) {
-        return m_pQSink->Notify(this,q);
+    if (m_pQSink)
+    {
+        return m_pQSink->Notify(this, q);
     }
 
     return S_FALSE;
 
 } // SendQuality
-
 
 // We are called with a valid IMediaSample image to decide whether this is to
 // be drawn or not.  There must be a reference clock in operation.
@@ -486,9 +508,8 @@ HRESULT CBaseVideoRenderer2::SendQuality(REFERENCE_TIME trLate,
 // Use current stream time plus a number of heuristics (detailed below)
 // to make the decision
 
-HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
-                                                __inout REFERENCE_TIME *ptrStart,
-                                                __inout REFERENCE_TIME *ptrEnd)
+HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample, __inout REFERENCE_TIME *ptrStart,
+                                                 __inout REFERENCE_TIME *ptrEnd)
 {
 
     // Don't call us unless there's a clock interface to synchronise with
@@ -499,9 +520,10 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
     // later than we think when the picture appears.  To compensate a bit
     // we bias the media samples by -8mSec i.e. 80000 UNITs.
     // We don't ever make a stream time negative (call it paranoia)
-    if (*ptrStart>=80000) {
+    if (*ptrStart >= 80000)
+    {
         *ptrStart -= 80000;
-        *ptrEnd -= 80000;       // bias stop to to retain valid frame duration
+        *ptrEnd -= 80000; // bias stop to to retain valid frame duration
     }
 
     // Cache the time stamp now.  We will want to compare what we did with what
@@ -509,10 +531,10 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
     m_trRememberStampForPerf = *ptrStart;
 
     // Get reference times (current and late)
-    REFERENCE_TIME trRealStream;     // the real time now expressed as stream time.
+    REFERENCE_TIME trRealStream{}; // the real time now expressed as stream time.
     m_pClock->GetTime(&trRealStream);
 
-    trRealStream -= m_tStart;     // convert to stream time (this is a reftime)
+    trRealStream -= m_tStart; // convert to stream time (this is a reftime)
 
     // We have to wory about two versions of "lateness".  The truth, which we
     // try to work out here and the one measured against m_trTarget which
@@ -521,27 +543,26 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
     // We use TimeDiff to make sure we get an integer because we
     // may actually be late (or more likely early if there is a big time
     // gap) by a very long time.
-    const int trTrueLate = TimeDiff(trRealStream - *ptrStart);
-    const int trLate = trTrueLate;
+    const int trTrueLate{TimeDiff(trRealStream - *ptrStart)};
+    const int trLate{trTrueLate};
 
     // Send quality control messages upstream, measured against target
-    HRESULT hr = SendQuality(trLate, trRealStream);
+    const HRESULT hr{SendQuality(trLate, trRealStream)};
     // Note: the filter upstream is allowed to this FAIL meaning "you do it".
-    m_bSupplierHandlingQuality = (hr==S_OK);
+    m_bSupplierHandlingQuality = (hr == S_OK);
 
     // Decision time!  Do we drop, draw when ready or draw immediately?
 
-    const int trDuration = (int)(*ptrEnd - *ptrStart);
+    const int trDuration{static_cast<int>((*ptrEnd - *ptrStart))};
     {
         // We need to see if the frame rate of the file has just changed.
         // This would make comparing our previous frame rate with the current
         // frame rate inefficient.  Hang on a moment though.  I've seen files
         // where the frames vary between 33 and 34 mSec so as to average
         // 30fps.  A minor variation like that won't hurt us.
-        int t = m_trDuration/32;
-        if (  trDuration > m_trDuration+t
-           || trDuration < m_trDuration-t
-           ) {
+        const int t{m_trDuration / 32};
+        if ((trDuration > m_trDuration + t) || (trDuration < m_trDuration - t))
+        {
             // There's a major variation.  Reset the average frame rate to
             // exactly the current rate to disable decision 9002 for this frame,
             // and remember the new rate.
@@ -555,69 +576,70 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
     // If this frame is already later than the earliness then slide it to here
     // otherwise do the standard slide (reduce by about 12% per frame).
     // Note: earliness is normally NEGATIVE
-    BOOL bJustDroppedFrame
-        = (  m_bSupplierHandlingQuality
-          //  Can't use the pin sample properties because we might
-          //  not be in Receive when we call this
-          && (S_OK == pMediaSample->IsDiscontinuity())          // he just dropped one
-          )
-       || (m_nNormal==-1);                          // we just dropped one
-
+    const BOOL bJustDroppedFrame{((m_bSupplierHandlingQuality
+                                   //  Can't use the pin sample properties because we might
+                                   //  not be in Receive when we call this
+                                   && (S_OK == pMediaSample->IsDiscontinuity()) // he just dropped one
+                                   ) ||
+                                  (m_nNormal == -1))}; // we just dropped one
 
     // Set m_trEarliness (slide back from slow to fast machine mode)
-    if (trLate>0) {
-        m_trEarliness = 0;   // we are no longer in fast machine mode at all!
-    } else if (  (trLate>=m_trEarliness) || bJustDroppedFrame) {
-        m_trEarliness = trLate;  // Things have slipped of their own accord
-    } else {
-        m_trEarliness = m_trEarliness - m_trEarliness/8;  // graceful slide
+    if (trLate > 0)
+    {
+        m_trEarliness = 0; // we are no longer in fast machine mode at all!
+    }
+    else if ((trLate >= m_trEarliness) || bJustDroppedFrame)
+    {
+        m_trEarliness = trLate; // Things have slipped of their own accord
+    }
+    else
+    {
+        m_trEarliness = m_trEarliness - m_trEarliness / 8; // graceful slide
     }
 
     // prepare the new wait average - but don't pollute the old one until
     // we have finished with it.
-    int trWaitAvg;
+    int trWaitAvg{};
     {
         // We never mix in a negative wait.  This causes us to believe in fast machines
         // slightly more.
-        int trL = trLate<0 ? -trLate : 0;
-        trWaitAvg = (trL + m_trWaitAvg*(AVGPERIOD-1))/AVGPERIOD;
+        const int trL{trLate < 0 ? -trLate : 0};
+        trWaitAvg = (trL + m_trWaitAvg * (AVGPERIOD - 1)) / AVGPERIOD;
     }
 
-
-    int trFrame;
+    int trFrame{};
     {
-        REFERENCE_TIME tr = trRealStream - m_trLastDraw; // Cd be large - 4 min pause!
-        if (tr>10000000) {
-            tr = 10000000;   // 1 second - arbitrarily.
+        REFERENCE_TIME tr{trRealStream - m_trLastDraw}; // Cd be large - 4 min pause!
+        if (tr > 10000000)
+        {
+            tr = 10000000; // 1 second - arbitrarily.
         }
-        trFrame = int(tr);
+        trFrame = static_cast<int>(tr);
     }
 
     // We will DRAW this frame IF...
     if (
-          // ...the time we are spending drawing is a small fraction of the total
-          // observed inter-frame time so that dropping it won't help much.
-          (3*m_trRenderAvg <= m_trFrameAvg)
+        // ...the time we are spending drawing is a small fraction of the total
+        // observed inter-frame time so that dropping it won't help much.
+        (3 * m_trRenderAvg <= m_trFrameAvg)
 
-         // ...or our supplier is NOT handling things and the next frame would
-         // be less timely than this one or our supplier CLAIMS to be handling
-         // things, and is now less than a full FOUR frames late.
-       || ( m_bSupplierHandlingQuality
-          ? (trLate <= trDuration*4)
-          : (trLate+trLate < trDuration)
-          )
+        // ...or our supplier is NOT handling things and the next frame would
+        // be less timely than this one or our supplier CLAIMS to be handling
+        // things, and is now less than a full FOUR frames late.
+        || (m_bSupplierHandlingQuality ? (trLate <= trDuration * 4) : (trLate + trLate < trDuration))
 
-          // ...or we are on average waiting for over eight milliseconds then
-          // this may be just a glitch.  Draw it and we'll hope to catch up.
-       || (m_trWaitAvg > 80000)
+        // ...or we are on average waiting for over eight milliseconds then
+        // this may be just a glitch.  Draw it and we'll hope to catch up.
+        || (m_trWaitAvg > 80000)
 
-          // ...or we haven't drawn an image for over a second.  We will update
-          // the display, which stops the video looking hung.
-          // Do this regardless of how late this media sample is.
-       || ((trRealStream - m_trLastDraw) > UNITS)
+        // ...or we haven't drawn an image for over a second.  We will update
+        // the display, which stops the video looking hung.
+        // Do this regardless of how late this media sample is.
+        || ((trRealStream - m_trLastDraw) > UNITS)
 
-    ) {
-        HRESULT Result;
+    )
+    {
+        HRESULT Result{};
 
         // We are going to play this frame.  We may want to play it early.
         // We will play it early if we think we are in slow machine mode.
@@ -625,32 +647,32 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
         // it early by m_trEarliness as this controls the graceful slide back.
         // and in addition we aim at being m_trTarget late rather than "on time".
 
-        BOOL bPlayASAP = FALSE;
+        BOOL bPlayASAP{FALSE};
 
         // we will play it AT ONCE (slow machine mode) if...
 
-            // ...we are playing catch-up
-        if ( bJustDroppedFrame) {
+        // ...we are playing catch-up
+        if (bJustDroppedFrame)
+        {
             bPlayASAP = TRUE;
         }
 
-            // ...or if we are running below the true frame rate
-            // exact comparisons are glitchy, for these measurements,
-            // so add an extra 5% or so
-        else if (  (m_trFrameAvg > trDuration + trDuration/16)
+        // ...or if we are running below the true frame rate
+        // exact comparisons are glitchy, for these measurements,
+        // so add an extra 5% or so
+        else if ((m_trFrameAvg > trDuration + trDuration / 16)
 
-                   // It's possible to get into a state where we are losing ground, but
-                   // are a very long way ahead.  To avoid this or recover from it
-                   // we refuse to play early by more than 10 frames.
-                && (trLate > - trDuration*10)
-                ){
+                 // It's possible to get into a state where we are losing ground, but
+                 // are a very long way ahead.  To avoid this or recover from it
+                 // we refuse to play early by more than 10 frames.
+                 && ((trLate > -trDuration * 10)))
+        {
             bPlayASAP = TRUE;
         }
 #if 0
             // ...or if we have been late and are less than one frame early
-        else if (  (trLate + trDuration > 0)
-                && (m_trWaitAvg<=20000)
-                ) {
+        else if (((trLate + trDuration) > 0) && (m_trWaitAvg <= 20000))
+        {
             bPlayASAP = TRUE;
         }
 #endif
@@ -658,11 +680,13 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
         // rate movies - e.g. clock.avi - it is not a good idea to leap ahead just
         // because we got starved (for instance by the net) and dropped one frame
         // some time or other.  If we are more than 900mSec early, then wait.
-        if (trLate<-9000000) {
+        if (trLate < -9000000)
+        {
             bPlayASAP = FALSE;
         }
 
-        if (bPlayASAP) {
+        if (bPlayASAP)
+        {
 
             m_nNormal = 0;
             // When we are here, we are in slow-machine mode.  trLate may well
@@ -670,10 +694,10 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
             // dropping frames to keep sync.  We should not let that mislead
             // us into thinking that we have as much as zero spare time!
             // We just update with a zero wait.
-            m_trWaitAvg = (m_trWaitAvg*(AVGPERIOD-1))/AVGPERIOD;
+            m_trWaitAvg = (m_trWaitAvg * (AVGPERIOD - 1)) / AVGPERIOD;
 
             // Assume that we draw it immediately.  Update inter-frame stats
-            m_trFrameAvg = (trFrame + m_trFrameAvg*(AVGPERIOD-1))/AVGPERIOD;
+            m_trFrameAvg = (trFrame + m_trFrameAvg * (AVGPERIOD - 1)) / AVGPERIOD;
 
             // If this is NOT a perf build, then report what we know so far
             // without looking at the clock any more.  This assumes that we
@@ -684,12 +708,14 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
             PreparePerformanceData(trTrueLate, trFrame);
 
             m_trLastDraw = trRealStream;
-            if (m_trEarliness > trLate) {
-                m_trEarliness = trLate;  // if we are actually early, this is neg
+            if (m_trEarliness > trLate)
+            {
+                m_trEarliness = trLate; // if we are actually early, this is neg
             }
-            Result = S_OK;                   // Draw it now
-
-        } else {
+            Result = S_OK; // Draw it now
+        }
+        else
+        {
             ++m_nNormal;
             // Set the average frame rate to EXACTLY the ideal rate.
             // If we are exiting slow-machine mode then we will have caught up
@@ -702,35 +728,42 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
             // Play it early by m_trEarliness and by m_trTarget
 
             {
-                int trE = m_trEarliness;
-                if (trE < -m_trFrameAvg) {
+                int trE{m_trEarliness};
+                if (trE < -m_trFrameAvg)
+                {
                     trE = -m_trFrameAvg;
                 }
-                *ptrStart += trE;           // N.B. earliness is negative
+                *ptrStart += trE; // N.B. earliness is negative
             }
 
-            int Delay = -trTrueLate;
-            Result = Delay<=0 ? S_OK : S_FALSE;     // OK = draw now, FALSE = wait
+            const int Delay{-trTrueLate};
+            Result = Delay <= 0 ? S_OK : S_FALSE; // OK = draw now, FALSE = wait
 
             m_trWaitAvg = trWaitAvg;
 
             // Predict when it will actually be drawn and update frame stats
 
-            if (Result==S_FALSE) {   // We are going to wait
-                trFrame = TimeDiff(*ptrStart-m_trLastDraw);
+            if (Result == S_FALSE)
+            { // We are going to wait
+                trFrame = TimeDiff(*ptrStart - m_trLastDraw);
                 m_trLastDraw = *ptrStart;
-            } else {
+            }
+            else
+            {
                 // trFrame is already = trRealStream-m_trLastDraw;
                 m_trLastDraw = trRealStream;
             }
 
-            int iAccuracy;
-            if (Delay>0) {
+            int iAccuracy{};
+            if (Delay > 0)
+            {
                 // Report lateness based on when we intend to play it
-                iAccuracy = TimeDiff(*ptrStart-m_trRememberStampForPerf);
-            } else {
+                iAccuracy = TimeDiff(*ptrStart - m_trRememberStampForPerf);
+            }
+            else
+            {
                 // Report lateness based on playing it *now*.
-                iAccuracy = trTrueLate;     // trRealStream-RememberStampForPerf;
+                iAccuracy = trTrueLate; // trRealStream-RememberStampForPerf;
             }
             PreparePerformanceData(iAccuracy, trFrame);
         }
@@ -748,10 +781,9 @@ HRESULT CBaseVideoRenderer2::ShouldDrawSampleNow(IMediaSample *pMediaSample,
     // but he's doing something funny to arrive here in that case.
 
     m_nNormal = -1;
-    return E_FAIL;                         // drop it
+    return E_FAIL; // drop it
 
 } // ShouldDrawSampleNow
-
 
 // NOTE we're called by both the window thread and the source filter thread
 // so we have to be protected by a critical section (locked before called)
@@ -765,37 +797,45 @@ BOOL CBaseVideoRenderer2::ScheduleSample(IMediaSample *pMediaSample)
 {
     // We override ShouldDrawSampleNow to add quality management
 
-	REFERENCE_TIME StartTime, EndTime;
-	if (!pMediaSample || FAILED(pMediaSample->GetTime(&StartTime, &EndTime))) {
-		if (m_pClock && SUCCEEDED(m_pClock->GetTime(&StartTime))) {
-			StartTime -= m_tStart;
-		} else {
-			StartTime = m_tRenderStart * 10000ll;
-		}
-	}
-	m_FrameStats.Add(StartTime); // do it for every input frame
+    REFERENCE_TIME StartTime{}, EndTime{};
+    if (!pMediaSample || FAILED(pMediaSample->GetTime(&StartTime, &EndTime)))
+    {
+        if (m_pClock && SUCCEEDED(m_pClock->GetTime(&StartTime)))
+        {
+            StartTime -= m_tStart;
+        }
+        else
+        {
+            StartTime = m_tRenderStart * 10000LL;
+        }
+    }
+    m_FrameStats.Add(StartTime); // do it for every input frame
 
-    BOOL bDrawImage = CBaseRenderer::ScheduleSample(pMediaSample);
-    if (bDrawImage == FALSE) {
-		//++m_cFramesDropped;
-		m_DrawStats.m_dropped++;
+    const BOOL bDrawImage{CBaseRenderer::ScheduleSample(pMediaSample)};
+    if (bDrawImage == FALSE)
+    {
+        //++m_cFramesDropped;
+        ++m_DrawStats.m_dropped;
 #if 0 && _DEBUG
-		REFERENCE_TIME clockTime;
-		if (m_pClock && SUCCEEDED(m_pClock->GetTime(&clockTime))) {
-			clockTime -= m_tStart;
-			DbgLog((LOG_TRACE, 0, L"Frame %lld ms is dropped, lateness %lld ms", StartTime / 10000, (clockTime - StartTime) / 10000));
-		} else {
-			DbgLog((LOG_TRACE, 0, L"Frame %lld ms is dropped.", StartTime / 10000));
-		}
+        REFERENCE_TIME clockTime{};
+        if (m_pClock && SUCCEEDED(m_pClock->GetTime(&clockTime)))
+        {
+            clockTime -= m_tStart;
+            DbgLog((LOG_TRACE, 0, L"Frame %lld ms is dropped, lateness %lld ms", StartTime / 10000,
+                    (clockTime - StartTime) / 10000));
+        }
+        else
+        {
+            DbgLog((LOG_TRACE, 0, L"Frame %lld ms is dropped.", StartTime / 10000));
+        }
 #endif
-		return FALSE;
+        return FALSE;
     }
 
     // m_cFramesDrawn must NOT be updated here.  It has to be updated
     // in RecordFrameLateness at the same time as the other statistics.
     return TRUE;
 }
-
 
 // Implementation of IQualProp interface needed to support the property page
 // This is how the property page gets the data out of the scheduler. We are
@@ -808,36 +848,33 @@ BOOL CBaseVideoRenderer2::ScheduleSample(IMediaSample *pMediaSample)
 
 STDMETHODIMP CBaseVideoRenderer2::get_FramesDroppedInRenderer(__out int *pcFramesDropped)
 {
-    CheckPointer(pcFramesDropped,E_POINTER);
-    CAutoLock cVideoLock(&m_InterfaceLock);
+    CheckPointer(pcFramesDropped, E_POINTER);
+    const CAutoLock cVideoLock{&m_InterfaceLock};
     *pcFramesDropped = m_DrawStats.m_dropped;
     return NOERROR;
 } // get_FramesDroppedInRenderer
-
 
 // Set *pcFramesDrawn to the number of frames drawn since
 // streaming started.
 
 STDMETHODIMP CBaseVideoRenderer2::get_FramesDrawn(__out int *pcFramesDrawn)
 {
-    CheckPointer(pcFramesDrawn,E_POINTER);
-    CAutoLock cVideoLock(&m_InterfaceLock);
+    CheckPointer(pcFramesDrawn, E_POINTER);
+    const CAutoLock cVideoLock{&m_InterfaceLock};
     *pcFramesDrawn = m_DrawStats.GetFrames();
     return NOERROR;
 } // get_FramesDrawn
-
 
 // Set iAvgFrameRate to the frames per hundred secs since
 // streaming started.  0 otherwise.
 
 STDMETHODIMP CBaseVideoRenderer2::get_AvgFrameRate(__out int *piAvgFrameRate)
 {
-    CheckPointer(piAvgFrameRate,E_POINTER);
-    CAutoLock cVideoLock(&m_InterfaceLock);
-	*piAvgFrameRate = (int)(m_DrawStats.GetAverageFps() * 100);
+    CheckPointer(piAvgFrameRate, E_POINTER);
+    const CAutoLock cVideoLock{&m_InterfaceLock};
+    *piAvgFrameRate = static_cast<int>((m_DrawStats.GetAverageFps() * 100));
     return NOERROR;
 } // get_AvgFrameRate
-
 
 // Set *piAvg to the average sync offset since streaming started
 // in mSec.  The sync offset is the time in mSec between when the frame
@@ -845,24 +882,27 @@ STDMETHODIMP CBaseVideoRenderer2::get_AvgFrameRate(__out int *piAvgFrameRate)
 
 STDMETHODIMP CBaseVideoRenderer2::get_AvgSyncOffset(__out int *piAvg)
 {
-    CheckPointer(piAvg,E_POINTER);
-    CAutoLock cVideoLock(&m_InterfaceLock);
+    CheckPointer(piAvg, E_POINTER);
+    const CAutoLock cVideoLock{&m_InterfaceLock};
 
-    if (NULL==m_pClock) {
+    if (nullptr == m_pClock)
+    {
         *piAvg = 0;
         return NOERROR;
     }
 
     // Note that we didn't gather the stats on the first frame
     // so we use m_cFramesDrawn-1 here
-    if (m_cFramesDrawn<=1) {
+    if (m_cFramesDrawn <= 1)
+    {
         *piAvg = 0;
-    } else {
-        *piAvg = (int)(m_iTotAcc / (m_cFramesDrawn-1));
+    }
+    else
+    {
+        *piAvg = static_cast<int>((m_iTotAcc / (m_cFramesDrawn - 1)));
     }
     return NOERROR;
 } // get_AvgSyncOffset
-
 
 // To avoid dragging in the maths library - a cheap
 // approximate integer square root.
@@ -884,22 +924,35 @@ STDMETHODIMP CBaseVideoRenderer2::get_AvgSyncOffset(__out int *piAvg)
 
 int isqrt_(int x)
 {
-    int s = 1;
+    int s{1};
     // Make s an initial guess for sqrt(x)
-    if (x > 0x40000000) {
-       s = 0x8000;     // prevent any conceivable closed loop
-    } else {
-        while (s*s<x) {    // loop cannot possible go more than 31 times
-            s = 2*s;       // normally it goes about 6 times
+    if (x > 0x40000000U)
+    {
+        s = 0x8000; // prevent any conceivable closed loop
+    }
+    else
+    {
+        while (s * s < x)
+        {              // loop cannot possible go more than 31 times
+            s = 2 * s; // normally it goes about 6 times
         }
         // Three NR iterations.
-        if (x==0) {
-           s= 0; // Wouldn't it be tragic to divide by zero whenever our
-                 // accuracy was perfect!
-        } else {
-            s = (s*s+x)/(2*s);
-            if (s>0) s = (s*s+x)/(2*s);
-            if (s>0) s = (s*s+x)/(2*s);
+        if (x == 0)
+        {
+            s = 0; // Wouldn't it be tragic to divide by zero whenever our
+                   // accuracy was perfect!
+        }
+        else
+        {
+            s = (s * s + x) / (2 * s);
+            if (s > 0)
+            {
+                s = (s * s + x) / (2 * s);
+            }
+            if (s > 0)
+            {
+                s = (s * s + x) / (2 * s);
+            }
         }
     }
     return s;
@@ -909,17 +962,13 @@ int isqrt_(int x)
 //  Do estimates for standard deviations for per-frame
 //  statistics
 //
-HRESULT CBaseVideoRenderer2::GetStdDev(
-    int nSamples,
-    __out int *piResult,
-    LONGLONG llSumSq,
-    LONGLONG iTot
-)
+HRESULT CBaseVideoRenderer2::GetStdDev(int nSamples, __out int *piResult, LONGLONG llSumSq, LONGLONG iTot)
 {
-    CheckPointer(piResult,E_POINTER);
-    CAutoLock cVideoLock(&m_InterfaceLock);
+    CheckPointer(piResult, E_POINTER);
+    const CAutoLock cVideoLock{&m_InterfaceLock};
 
-    if (NULL==m_pClock) {
+    if (nullptr == m_pClock)
+    {
         *piResult = 0;
         return NOERROR;
     }
@@ -929,18 +978,21 @@ HRESULT CBaseVideoRenderer2::GetStdDev(
     //    N observations, then an estimate of the standard deviation is
     //      sqrt( (S - T**2/N) / (N-1) )
 
-    if (nSamples<=1) {
+    if (nSamples <= 1)
+    {
         *piResult = 0;
-    } else {
-        LONGLONG x;
+    }
+    else
+    {
+        LONGLONG x{};
         // First frames have invalid stamps, so we get no stats for them
         // So we need 2 frames to get 1 datum, so N is cFramesDrawn-1
 
         // so we use m_cFramesDrawn-1 here
-        x = llSumSq - llMulDiv(iTot, iTot, nSamples, 0);
-        x = x / (nSamples-1);
-        ASSERT(x>=0);
-        *piResult = isqrt_((LONG)x);
+        x = llSumSq - ::llMulDiv(iTot, iTot, nSamples, 0);
+        x = x / (nSamples - 1);
+        ASSERT(x >= 0);
+        *piResult = isqrt_(static_cast<LONG>(x));
     }
     return NOERROR;
 }
@@ -952,12 +1004,8 @@ STDMETHODIMP CBaseVideoRenderer2::get_DevSyncOffset(__out int *piDev)
 {
     // First frames have invalid stamps, so we get no stats for them
     // So we need 2 frames to get 1 datum, so N is cFramesDrawn-1
-    return GetStdDev(m_cFramesDrawn - 1,
-                     piDev,
-                     m_iSumSqAcc,
-                     m_iTotAcc);
+    return GetStdDev(m_cFramesDrawn - 1, piDev, m_iSumSqAcc, m_iTotAcc);
 } // get_DevSyncOffset
-
 
 // Set *piJitter to the standard deviation in mSec of the inter-frame time
 // of frames since streaming started.
@@ -967,29 +1015,26 @@ STDMETHODIMP CBaseVideoRenderer2::get_Jitter(__out int *piJitter)
     // First frames have invalid stamps, so we get no stats for them
     // So second frame gives invalid inter-frame time
     // So we need 3 frames to get 1 datum, so N is cFramesDrawn-2
-    return GetStdDev(m_cFramesDrawn - 2,
-                     piJitter,
-                     m_iSumSqFrameTime,
-                     m_iSumFrameTime);
+    return GetStdDev(m_cFramesDrawn - 2, piJitter, m_iSumSqFrameTime, m_iSumFrameTime);
 } // get_Jitter
-
 
 // Overidden to return our IQualProp interface
 
 STDMETHODIMP
-CBaseVideoRenderer2::NonDelegatingQueryInterface(REFIID riid,__deref_out VOID **ppv)
+CBaseVideoRenderer2::NonDelegatingQueryInterface(REFIID riid, __deref_out VOID **ppv)
 {
     // We return IQualProp and delegate everything else
 
-    if (riid == IID_IQualProp) {
-        return GetInterface( (IQualProp *)this, ppv);
+    if (riid == IID_IQualProp)
+    {
+        return GetInterface(static_cast<IQualProp *>(this), ppv);
     }
-    if (riid == IID_IQualityControl) {
-        return GetInterface( (IQualityControl *)this, ppv);
+    if (riid == IID_IQualityControl)
+    {
+        return GetInterface(static_cast<IQualityControl *>(this), ppv);
     }
-    return CBaseRenderer::NonDelegatingQueryInterface(riid,ppv);
+    return CBaseRenderer::NonDelegatingQueryInterface(riid, ppv);
 }
-
 
 // Override JoinFilterGraph so that, just before leaving
 // the graph we can send an EC_WINDOW_DESTROYED event
@@ -1000,12 +1045,13 @@ CBaseVideoRenderer2::JoinFilterGraph(__inout_opt IFilterGraph *pGraph, __in_opt 
     // Since we send EC_ACTIVATE, we also need to ensure
     // we send EC_WINDOW_DESTROYED or the resource manager may be
     // holding us as a focus object
-    if (!pGraph && m_pGraph) {
+    if (!pGraph && m_pGraph)
+    {
 
         // We were in a graph and now we're not
         // Do this properly in case we are aggregated
-        IBaseFilter* pFilter = this;
-        NotifyEvent(EC_WINDOW_DESTROYED, (LPARAM) pFilter, 0);
+        IBaseFilter *const pFilter{this};
+        NotifyEvent(EC_WINDOW_DESTROYED, reinterpret_cast<LPARAM>(pFilter), 0);
     }
     return CBaseFilter::JoinFilterGraph(pGraph, pName);
 }
