@@ -4,5 +4,7 @@
 /.vs
 /_bin
 /_obj
+/build
 /revision.h
 /signinfo.txt
+/CMakeUserPresets.json

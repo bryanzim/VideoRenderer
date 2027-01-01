@@ -3,20 +3,11 @@
 // -----------------------------------------------------------------
 #pragma once
 
-// -----------------------------------------------------------------
-// Control D3D11 Hardware Decoding between decoder and renderer
-// -----------------------------------------------------------------
-// A video renderer can implement this interface on its input pin
-// to signal to a decoder that its capable of accepting D3D11 texture
-// samples directly, without copying to system memory.
-//
-// The decoder will create the D3D11 device and a mutex to protect it,
-// and share it with the renderer in this interface.
-//
-// To facilitate dynamic switching of the adapter used for decoding, the
-// renderer should disconnect the decoder and re-connect it. At that
-// point the decoder should query GetD3D11AdapterIndex() again and
-// create a new decoder on the new device, as appropriate.
+#ifdef _WIN32
+#include <d3d11.h>
+#include <unknwn.h>
+#endif
+
 interface __declspec(uuid("2BB66002-46B7-4F13-9036-7053328742BE")) ID3D11DecoderConfiguration : public IUnknown
 {
     // Set the surface format the decoder is going to send.

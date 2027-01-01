@@ -22,26 +22,26 @@
 
 #pragma once
 
+#ifdef _WIN32
 #include <ObjBase.h>
 #include <strmif.h>
+#endif
 
 interface ID3D11DeviceContext1;
 
 DECLARE_INTERFACE_IID_(ISubRender11Callback, IUnknown, "1B430F17-4CB2-4C6B-A850-1847F9677C75")
 {
-	// NULL means release current device, textures and other resources
-	STDMETHOD(SetDevice11)(ID3D11Device* dev) PURE;
+    // NULL means release current device, textures and other resources
+    STDMETHOD(SetDevice11)(ID3D11Device * dev) PURE;
 
-	// destination video rectangle, will be inside (0, 0)-(width, height)
-	// width,height is the size of the entire output window
-	STDMETHOD(Render11)(REFERENCE_TIME rtStart, REFERENCE_TIME rtStop,
-						REFERENCE_TIME avgTimePerFrame, RECT croppedVideoRect,
-						RECT originalVideoRect, RECT viewportRect,
-						const double videoStretchFactor = 1.0,
-						int xOffsetInPixels = 0, DWORD flags = 0) PURE;
+    // destination video rectangle, will be inside (0, 0)-(width, height)
+    // width,height is the size of the entire output window
+    STDMETHOD(Render11)(REFERENCE_TIME rtStart, REFERENCE_TIME rtStop, REFERENCE_TIME avgTimePerFrame,
+                        RECT croppedVideoRect, RECT originalVideoRect, RECT viewportRect,
+                        const double videoStretchFactor = 1.0, int xOffsetInPixels = 0, DWORD flags = 0U) PURE;
 };
 
 DECLARE_INTERFACE_IID_(ISubRender11, IUnknown, "524FA4AC-35CF-402B-9015-300FBC432563")
 {
-	STDMETHOD(SetCallback11)(ISubRender11Callback* cb) PURE;
+    STDMETHOD(SetCallback11)(ISubRender11Callback * cb) PURE;
 };

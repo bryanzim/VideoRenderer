@@ -20,130 +20,134 @@
 
 #pragma once
 
-struct POINTVERTEX9 {
-	DirectX::XMFLOAT4 pos;
-	DWORD color;
+#ifdef _WIN32
+#include <DirectXMath.h>
+#include <d3d9.h>
+#endif
+
+#include <array>
+
+struct POINTVERTEX9
+{
+    DirectX::XMFLOAT4 pos{};
+    DWORD color{};
 };
 
 // CD3D9Quadrilateral
 
 class CD3D9Quadrilateral
 {
-protected:
-	IDirect3DDevice9* m_pDevice = nullptr;
-	IDirect3DVertexBuffer9* m_pVertexBuffer = nullptr;
+  protected:
+    IDirect3DDevice9 *m_pDevice{nullptr};
+    IDirect3DVertexBuffer9 *m_pVertexBuffer{nullptr};
 
-	bool m_bAlphaBlend = false;
-	POINTVERTEX9 m_Vertices[6] = {};
+    bool m_bAlphaBlend{false};
+    std::array<POINTVERTEX9, 6U> m_Vertices{};
 
-public:
-	~CD3D9Quadrilateral();
+  public:
+    explicit CD3D9Quadrilateral() = default;
+    ~CD3D9Quadrilateral();
 
-	HRESULT InitDeviceObjects(IDirect3DDevice9* pDevice);
-	void InvalidateDeviceObjects();
+    HRESULT InitDeviceObjects(IDirect3DDevice9 *pDevice);
+    void InvalidateDeviceObjects();
 
-	HRESULT Set(
-		const float x1, const float y1,
-		const float x2, const float y2,
-		const float x3, const float y3,
-		const float x4, const float y4,
-		const D3DCOLOR color);
+    HRESULT Set(const float x1, const float y1, const float x2, const float y2, const float x3, const float y3,
+                const float x4, const float y4, const D3DCOLOR color);
 
-	HRESULT Draw();
+    HRESULT Draw();
 };
 
 // CD3D9Rectangle
 
 class CD3D9Rectangle : public CD3D9Quadrilateral
 {
-private:
-	using CD3D9Quadrilateral::Set;
+  private:
+    using CD3D9Quadrilateral::Set;
 
-public:
-	HRESULT Set(const RECT& rect, const D3DCOLOR color);
+  public:
+    explicit CD3D9Rectangle() = default;
+
+    HRESULT Set(const RECT &rect, const D3DCOLOR color);
 };
 
 // CD3D9Stripe
 
 class CD3D9Stripe : public CD3D9Quadrilateral
 {
-private:
-	using CD3D9Quadrilateral::Set;
+  private:
+    using CD3D9Quadrilateral::Set;
 
-public:
-	HRESULT Set(const int x1, const int y1, const int x2, const int y2, const int thickness, const D3DCOLOR color);
+  public:
+    explicit CD3D9Stripe() = default;
+
+    HRESULT Set(const int x1, const int y1, const int x2, const int y2, const int thickness, const D3DCOLOR color);
 };
 
 // CD3D9Dots
 
 class CD3D9Dots
 {
-protected:
-	IDirect3DDevice9* m_pDevice = nullptr;
-	IDirect3DVertexBuffer9* m_pVertexBuffer = nullptr;
+  protected:
+    IDirect3DDevice9 *m_pDevice{nullptr};
+    IDirect3DVertexBuffer9 *m_pVertexBuffer{nullptr};
 
-	bool m_bAlphaBlend = false;
-	std::vector<POINTVERTEX9> m_Vertices;
+    bool m_bAlphaBlend{false};
+    std::vector<POINTVERTEX9> m_Vertices{};
 
-	virtual inline bool CheckNumPoints(const UINT num)
-	{
-		return (num > 0);
-	}
+    virtual inline bool CheckNumPoints(const UINT num) { return (num > 0U); }
 
-	virtual inline HRESULT DrawPrimitive()
-	{
-		return m_pDevice->DrawPrimitive(D3DPT_POINTLIST, 0, m_Vertices.size());
-	}
+    virtual inline HRESULT DrawPrimitive()
+    {
+        return m_pDevice->DrawPrimitive(D3DPT_POINTLIST, 0U, static_cast<UINT>(m_Vertices.size()));
+    }
 
-public:
-	~CD3D9Dots();
+  public:
+    explicit CD3D9Dots() = default;
+    ~CD3D9Dots();
 
-	HRESULT InitDeviceObjects(IDirect3DDevice9* pDevice);
-	void InvalidateDeviceObjects();
+    HRESULT InitDeviceObjects(IDirect3DDevice9 *pDevice);
+    void InvalidateDeviceObjects();
 
-	void ClearPoints();
-	bool AddPoints(POINT* poins, const UINT size, const D3DCOLOR color);
-	bool AddGFPoints(
-		int Xstart, int Xstep,
-		int Yaxis, int Yscale,
-		int* Ydata, UINT Yoffset,
-		const UINT size, const D3DCOLOR color);
+    void ClearPoints();
+    bool AddPoints(POINT *poins, const UINT size, const D3DCOLOR color);
+    bool AddGFPoints(int Xstart, int Xstep, int Yaxis, int Yscale, const int *Ydata, UINT Yoffset, const UINT size,
+                     const D3DCOLOR color);
 
-	HRESULT UpdateVertexBuffer();
-	HRESULT Draw();
+    HRESULT UpdateVertexBuffer();
+    HRESULT Draw();
 };
 
 // CD3D9Lines
 
 class CD3D9Lines : public CD3D9Dots
 {
-private:
-	using CD3D9Dots::AddGFPoints;
+  public:
+    explicit CD3D9Lines() = default;
 
-protected:
-	inline bool CheckNumPoints(const UINT num) override
-	{
-		return (num >= 2 && !(num & 1));
-	}
+  private:
+    using CD3D9Dots::AddGFPoints;
 
-	inline HRESULT DrawPrimitive() override
-	{
-		return m_pDevice->DrawPrimitive(D3DPT_LINELIST, 0, m_Vertices.size() / 2);
-	}
+  protected:
+    inline bool CheckNumPoints(const UINT num) override { return ((num >= 2U) && !(num & 1U)); }
+
+    inline HRESULT DrawPrimitive() override
+    {
+        return m_pDevice->DrawPrimitive(D3DPT_LINELIST, 0U, static_cast<UINT>(m_Vertices.size() / 2U));
+    }
 };
 
 // CD3D9Polyline
 
 class CD3D9Polyline : public CD3D9Dots
 {
-protected:
-	inline bool CheckNumPoints(const UINT num) override
-	{
-		return (num >= 2 || m_Vertices.size() && num > 0);
-	}
+  public:
+    explicit CD3D9Polyline() = default;
 
-	inline HRESULT DrawPrimitive() override
-	{
-		return m_pDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, m_Vertices.size()-1);
-	}
+  protected:
+    inline bool CheckNumPoints(const UINT num) override { return ((num >= 2U) || (m_Vertices.size() && (num > 0U))); }
+
+    inline HRESULT DrawPrimitive() override
+    {
+        return m_pDevice->DrawPrimitive(D3DPT_LINESTRIP, 0U, static_cast<UINT>(m_Vertices.size() - 1U));
+    }
 };

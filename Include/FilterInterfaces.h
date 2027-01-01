@@ -20,14 +20,18 @@
 
 #pragma once
 
+#ifdef _WIN32
+#include <unknwn.h>
+#endif
+
 interface __declspec(uuid("3F56FEBC-633C-4C76-8455-0787FC62C8F8")) IExFilterInfo : public IUnknown
 {
-	// The memory for strings and binary data is allocated by the callee
-	// by using LocalAlloc. It is the caller's responsibility to release the
-	// memory by calling LocalFree.
-	STDMETHOD(GetPropertyInt   )(LPCSTR field, int    *value) PURE;
-	STDMETHOD(GetPropertyString)(LPCSTR field, LPWSTR *value, unsigned *chars) PURE;
-	STDMETHOD(GetPropertyBin   )(LPCSTR field, LPVOID *value, unsigned *size ) PURE;
+    // The memory for strings and binary data is allocated by the callee
+    // by using LocalAlloc. It is the caller's responsibility to release the
+    // memory by calling LocalFree.
+    STDMETHOD(GetPropertyInt)(LPCSTR field, int *value) PURE;
+    STDMETHOD(GetPropertyString)(LPCSTR field, LPWSTR * value, unsigned *chars) PURE;
+    STDMETHOD(GetPropertyBin)(LPCSTR field, LPVOID * value, unsigned *size) PURE;
 };
 // return values:
 // E_NOTIMPL    - method not implemented, any parameters will be ignored.
@@ -50,22 +54,22 @@ interface __declspec(uuid("3F56FEBC-633C-4C76-8455-0787FC62C8F8")) IExFilterInfo
 
 interface __declspec(uuid("37CBDF10-D65E-4E5A-8F37-40E0C8EA1695")) IExFilterConfig : public IUnknown
 {
-	// The memory for strings and binary data is allocated by the callee
-	// by using LocalAlloc. It is the caller's responsibility to release the
-	// memory by calling LocalFree.
-	STDMETHOD(Flt_GetBool  )(LPCSTR field, bool    *value) PURE;
-	STDMETHOD(Flt_GetInt   )(LPCSTR field, int     *value) PURE;
-	STDMETHOD(Flt_GetInt64 )(LPCSTR field, __int64 *value) PURE;
-	STDMETHOD(Flt_GetDouble)(LPCSTR field, double  *value) PURE;
-	STDMETHOD(Flt_GetString)(LPCSTR field, LPWSTR  *value, unsigned *chars) PURE;
-	STDMETHOD(Flt_GetBin   )(LPCSTR field, LPVOID  *value, unsigned *size ) PURE;
+    // The memory for strings and binary data is allocated by the callee
+    // by using LocalAlloc. It is the caller's responsibility to release the
+    // memory by calling LocalFree.
+    STDMETHOD(Flt_GetBool)(LPCSTR field, bool *value) PURE;
+    STDMETHOD(Flt_GetInt)(LPCSTR field, int *value) PURE;
+    STDMETHOD(Flt_GetInt64)(LPCSTR field, __int64 *value) PURE;
+    STDMETHOD(Flt_GetDouble)(LPCSTR field, double *value) PURE;
+    STDMETHOD(Flt_GetString)(LPCSTR field, LPWSTR * value, unsigned *chars) PURE;
+    STDMETHOD(Flt_GetBin)(LPCSTR field, LPVOID * value, unsigned *size) PURE;
 
-	STDMETHOD(Flt_SetBool  )(LPCSTR field, bool    value) PURE;
-	STDMETHOD(Flt_SetInt   )(LPCSTR field, int     value) PURE;
-	STDMETHOD(Flt_SetInt64 )(LPCSTR field, __int64 value) PURE;
-	STDMETHOD(Flt_SetDouble)(LPCSTR field, double  value) PURE;
-	STDMETHOD(Flt_SetString)(LPCSTR field, LPWSTR  value, int chars) PURE;
-	STDMETHOD(Flt_SetBin   )(LPCSTR field, LPVOID  value, int size ) PURE;
+    STDMETHOD(Flt_SetBool)(LPCSTR field, bool value) PURE;
+    STDMETHOD(Flt_SetInt)(LPCSTR field, int value) PURE;
+    STDMETHOD(Flt_SetInt64)(LPCSTR field, __int64 value) PURE;
+    STDMETHOD(Flt_SetDouble)(LPCSTR field, double value) PURE;
+    STDMETHOD(Flt_SetString)(LPCSTR field, LPWSTR value, int chars) PURE;
+    STDMETHOD(Flt_SetBin)(LPCSTR field, LPVOID value, int size) PURE;
 };
 // available settings:
 // name            type  filter            mode     valid values

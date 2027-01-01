@@ -20,55 +20,62 @@
 
 #pragma once
 
-#include <d3d11.h>
 #include "D3DCommon.h"
+
+#ifdef _WIN32
+#include <d3d11.h>
+#endif
+
+#include <array>
+#include <string>
 
 class CD3D11Font
 {
-	// Font properties
-	std::wstring m_strFontName;
-	UINT m_fontHeight = 0;
-	UINT m_fontFlags  = 0;
+    // Font properties
+    std::wstring m_strFontName{};
+    UINT m_fontHeight{0U};
+    UINT m_fontFlags{0U};
 
-	WCHAR m_Characters[128];
-	FloatRect m_fTexCoords[128] = {};
-	SIZE m_MaxCharMetric = {};
+    std::array<WCHAR, 128U> m_Characters{};
+    std::array<FloatRect, 128U> m_fTexCoords{};
+    SIZE m_MaxCharMetric{};
 
-	D3DCOLOR m_Color = D3DCOLOR_XRGB(255, 255, 255);
+    D3DCOLOR m_Color{D3DCOLOR_XRGB(255U, 255U, 255U)};
 
-	ID3D11Device* m_pDevice = nullptr;
-	ID3D11DeviceContext* m_pDeviceContext = nullptr;
+    ID3D11Device *m_pDevice{nullptr};
+    ID3D11DeviceContext *m_pDeviceContext{nullptr};
 
-	ID3D11InputLayout*        m_pInputLayout    = nullptr;
-	ID3D11VertexShader*       m_pVertexShader   = nullptr;
-	ID3D11PixelShader*        m_pPixelShader    = nullptr;
-	ID3D11Texture2D*          m_pTexture        = nullptr;
-	ID3D11ShaderResourceView* m_pShaderResource = nullptr;
-	ID3D11Buffer*             m_pVertexBuffer   = nullptr;
-	//ID3D11Buffer*             m_pIndexBuffer    = nullptr;
-	ID3D11Buffer*             m_pPixelBuffer    = nullptr;
-	ID3D11SamplerState*       m_pSamplerState   = nullptr;
-	ID3D11BlendState*         m_pBlendState     = nullptr;
+    ID3D11InputLayout *m_pInputLayout{nullptr};
+    ID3D11VertexShader *m_pVertexShader{nullptr};
+    ID3D11PixelShader *m_pPixelShader{nullptr};
+    ID3D11Texture2D *m_pTexture{nullptr};
+    ID3D11ShaderResourceView *m_pShaderResource{nullptr};
+    ID3D11Buffer *m_pVertexBuffer{nullptr};
+    // ID3D11Buffer*             m_pIndexBuffer    = nullptr;
+    ID3D11Buffer *m_pPixelBuffer{nullptr};
+    ID3D11SamplerState *m_pSamplerState{nullptr};
+    ID3D11BlendState *m_pBlendState{nullptr};
 
-	UINT  m_uTexWidth = 0;                   // Texture dimensions
-	UINT  m_uTexHeight = 0;
+    UINT m_uTexWidth{0U}; // Texture dimensions
+    UINT m_uTexHeight{0U};
 
-public:
-	// Constructor / destructor
-	CD3D11Font();
-	~CD3D11Font();
+  public:
+    // Constructor / destructor
+    explicit CD3D11Font();
+    ~CD3D11Font();
 
-	// Initializing and destroying device-dependent objects
-	HRESULT InitDeviceObjects(ID3D11Device* pDevice, ID3D11DeviceContext* pDeviceContext);
-	void InvalidateDeviceObjects();
+    // Initializing and destroying device-dependent objects
+    HRESULT InitDeviceObjects(ID3D11Device *pDevice, ID3D11DeviceContext *pDeviceContext);
+    void InvalidateDeviceObjects();
 
-	HRESULT CreateFontBitmap(const WCHAR* strFontName, const UINT fontHeight, const UINT fontFlags);
+    HRESULT CreateFontBitmap(const WCHAR *strFontName, const UINT fontHeight, const UINT fontFlags);
 
-	SIZE GetMaxCharMetric();
+    [[nodiscard]] SIZE GetMaxCharMetric() const;
 
-	// Function to get extent of text
-	HRESULT GetTextExtent(const WCHAR* strText, SIZE* pSize);
+    // Function to get extent of text
+    HRESULT GetTextExtent(const WCHAR *strText, SIZE *pSize);
 
-	// 2D text drawing function
-	HRESULT Draw2DText(ID3D11RenderTargetView* pRenderTargetView, const SIZE& rtSize, float sx, float sy, D3DCOLOR color, const WCHAR* strText);
+    // 2D text drawing function
+    HRESULT Draw2DText(ID3D11RenderTargetView *pRenderTargetView, const SIZE &rtSize, float sx, float sy,
+                       D3DCOLOR color, const WCHAR *strText);
 };

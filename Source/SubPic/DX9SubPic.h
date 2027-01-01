@@ -22,58 +22,61 @@
 #pragma once
 
 #include "SubPicImpl.h"
+
 #include <deque>
 
-// CDX9SubPic
-
+// Packed MSVC layout of the 'MPC' renderer tag. 0 means the player owns the device.
+constexpr int MpcSubPicRendererTag{('M' << 16) | ('P' << 8) | 'C'};
 
 class CDX9SubPicAllocator;
 class CDX9SubPic : public CSubPicImpl
 {
-	CComPtr<IDirect3DSurface9> m_pSurface;
-	const int m_iExternalRenderer; // 0 if built into the player
+    CComPtr<IDirect3DSurface9> m_pSurface{};
+    const int m_iExternalRenderer{}; // 0 if built into the player
 
-public:
-	CDX9SubPicAllocator *m_pAllocator;
+  public:
+    CDX9SubPicAllocator *m_pAllocator{};
 
-	CDX9SubPic(IDirect3DSurface9* pSurface, CDX9SubPicAllocator *pAllocator, int iExternalRenderer);
-	~CDX9SubPic();
+    CDX9SubPic(IDirect3DSurface9 *pSurface, CDX9SubPicAllocator *pAllocator, int iExternalRenderer);
+    ~CDX9SubPic();
 
-	// ISubPic
-protected:
-	STDMETHODIMP_(void*) GetObject() override; // returns IDirect3DTexture9*
-public:
-	STDMETHODIMP GetDesc(SubPicDesc& spd) override;
-	STDMETHODIMP CopyTo(ISubPic* pSubPic) override;
-	STDMETHODIMP ClearDirtyRect() override;
-	STDMETHODIMP Lock(SubPicDesc& spd) override;
-	STDMETHODIMP Unlock(RECT* pDirtyRect) override;
-	STDMETHODIMP AlphaBlt(RECT* pSrc, RECT* pDst, SubPicDesc* pTarget) override;
+    // ISubPic
+  protected:
+    STDMETHODIMP_(void *) GetObject() override; // returns IDirect3DTexture9*
+  public:
+    STDMETHODIMP GetDesc(SubPicDesc &spd) override;
+    STDMETHODIMP CopyTo(ISubPic *pSubPic) override;
+    STDMETHODIMP ClearDirtyRect() override;
+    STDMETHODIMP Lock(SubPicDesc &spd) override;
+    STDMETHODIMP Unlock(RECT *pDirtyRect) override;
+    STDMETHODIMP AlphaBlt(RECT *pSrc, RECT *pDst, SubPicDesc *pTarget) override;
 };
 
 // CDX9SubPicAllocator
 
-class CDX9SubPicAllocator : public CSubPicAllocatorImpl, public CCritSec
+class CDX9SubPicAllocator
+    : public CSubPicAllocatorImpl
+    , public CCritSec
 {
-	CComPtr<IDirect3DDevice9> m_pDevice;
-	CSize m_maxsize;
-	const int m_iExternalRenderer;
+    CComPtr<IDirect3DDevice9> m_pDevice{};
+    CSize m_maxsize{};
+    const int m_iExternalRenderer{};
 
-	// CSubPicAllocatorImpl
-	bool Alloc(bool fStatic, ISubPic** ppSubPic) override;
+    // CSubPicAllocatorImpl
+    bool Alloc(bool fStatic, ISubPic **ppSubPic) override;
 
-public:
-	inline static CCritSec ms_SurfaceQueueLock;
-	std::deque<CComPtr<IDirect3DSurface9> > m_FreeSurfaces;
-	std::deque<CDX9SubPic*> m_AllocatedSurfaces;
+  public:
+    inline static CCritSec ms_SurfaceQueueLock;
+    std::deque<CComPtr<IDirect3DSurface9>> m_FreeSurfaces{};
+    std::deque<CDX9SubPic *> m_AllocatedSurfaces{};
 
-	CDX9SubPicAllocator(IDirect3DDevice9* pDevice, SIZE maxsize, int iExternalRenderer);
-	~CDX9SubPicAllocator();
+    CDX9SubPicAllocator(IDirect3DDevice9 *pDevice, SIZE maxsize, int iExternalRenderer);
+    ~CDX9SubPicAllocator();
 
-	void GetStats(int &_nFree, int &_nAlloc);
-	void ClearCache();
+    void GetStats(int &_nFree, int &_nAlloc) const;
+    void ClearCache();
 
-	// ISubPicAllocator
-	STDMETHODIMP ChangeDevice(IUnknown* pDev) override;
-	STDMETHODIMP SetMaxTextureSize(SIZE MaxTextureSize) override;
+    // ISubPicAllocator
+    STDMETHODIMP ChangeDevice(IUnknown *pDev) override;
+    STDMETHODIMP SetMaxTextureSize(SIZE MaxTextureSize) override;
 };

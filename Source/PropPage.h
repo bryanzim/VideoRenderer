@@ -22,60 +22,63 @@
 
 #include "IVideoRenderer.h"
 
-// CVRMainPPage
-
-class __declspec(uuid("DA46D181-07D6-441D-B314-019AEB10148A"))
-	CVRMainPPage : public CBasePropertyPage, public CWindow
+class __declspec(uuid("DA46D181-07D6-441D-B314-019AEB10148A")) CVRMainPPage
+    : public CBasePropertyPage
+    , public CWindow
 {
-	CComQIPtr<IVideoRenderer> m_pVideoRenderer;
+    CComQIPtr<IVideoRenderer> m_pVideoRenderer{};
 
-	Settings_t m_SetsPP;
+    Settings_t m_SetsPP{};
 
-	int m_oldSDRDisplayNits = SDR_NITS_DEF;
+    int m_oldSDRDisplayNits{SDR_NITS_DEF};
 
-	bool m_bActivated = false;
-	HWND m_hHint = nullptr;
+    bool m_bActivated{false};
+    HWND m_hHint{nullptr};
 
-public:
-	CVRMainPPage(LPUNKNOWN lpunk, HRESULT* phr);
-	~CVRMainPPage();
+  public:
+    CVRMainPPage(LPUNKNOWN lpunk, HRESULT *phr);
+    ~CVRMainPPage();
 
-private:
-	void SetControls();
-	void EnableControls();
+  private:
+    void SetControls();
+    void EnableControls();
 
-	HRESULT OnConnect(IUnknown* pUnknown) override;
-	HRESULT OnDisconnect() override;
-	HRESULT OnActivate() override;
-	void SetDirty() {
-		if (m_bActivated && !m_bDirty) {
-			m_bDirty = TRUE;
-			if (m_pPageSite) {
-				m_pPageSite->OnStatusChange(PROPPAGESTATUS_DIRTY);
-			}
-		}
-	}
-	INT_PTR OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
-	HRESULT OnApplyChanges() override;
+    HRESULT OnConnect(IUnknown *pUnknown) override;
+    HRESULT OnDisconnect() override;
+    HRESULT OnActivate() override;
+    void SetDirty()
+    {
+        if (m_bActivated && !m_bDirty)
+        {
+            m_bDirty = TRUE;
+            if (m_pPageSite)
+            {
+                m_pPageSite->OnStatusChange(PROPPAGESTATUS_DIRTY);
+            }
+        }
+    }
+    INT_PTR OnReceiveMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
+    HRESULT OnApplyChanges() override;
 
-	HWND CreateHintWindow(HWND parent, int timePop = 1700, int timeInit = 70, int timeReshow = 7);
-	void AddHint(int id, const LPCWSTR text);
+    HWND CreateHintWindow(HWND parent, int timePop = 1700, int timeInit = 70, int timeReshow = 7);
+    void AddHint(int id, const LPCWSTR text);
 };
 
 // CVRInfoPPage
 
-class __declspec(uuid("D697132B-FCA4-4401-8869-D3B39D0750DB"))
-	CVRInfoPPage : public CBasePropertyPage, public CWindow
+class __declspec(uuid("D697132B-FCA4-4401-8869-D3B39D0750DB")) CVRInfoPPage
+    : public CBasePropertyPage
+    , public CWindow
 {
-	HFONT m_hMonoFont = nullptr;
-	CComQIPtr<IVideoRenderer> m_pVideoRenderer;
+    HFONT m_hMonoFont{nullptr};
+    CComQIPtr<IVideoRenderer> m_pVideoRenderer{};
 
-public:
-	CVRInfoPPage(LPUNKNOWN lpunk, HRESULT* phr);
-	~CVRInfoPPage();
+  public:
+    CVRInfoPPage(LPUNKNOWN lpunk, HRESULT *phr);
+    ~CVRInfoPPage();
 
-private:
-	HRESULT OnConnect(IUnknown* pUnknown) override;
-	HRESULT OnDisconnect() override;
-	HRESULT OnActivate() override;
+  private:
+    HRESULT OnConnect(IUnknown *pUnknown) override;
+    HRESULT OnDisconnect() override;
+    HRESULT OnActivate() override;
 };
